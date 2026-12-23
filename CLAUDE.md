@@ -31,7 +31,6 @@ agent/prompt.md        the voice prompt
 agent/tools.json       the 4 custom functions, no keys
 agent/config.json      models, voices, engine settings, fallbacks, extractions
 scripts/deploy.*       builds the agent from agent/ and pushes it to Bolna
-webcall/               public web call page, deployed on Vercel
 tests/evals.csv        test cases
 tests/results.md       pass or fail for each run, with evidence
 tests/failures.md      what broke and how we fixed it
@@ -130,11 +129,6 @@ If Bolna does not pass error bodies to the LLM, add the header `X-Mesa-Soft-Erro
 - Descriptions say when to use the tool and when not to. Write tools add "only after a clear yes".
 - Every tool keeps a `pre_call_message`.
 - POST tools send `param` as the JSON body with `Content-Type: application/json`.
-
-## Public call page
-
-- `webcall/` shows "IndiGo rebooking agent · Mesa case study · not affiliated with IndiGo".
-- The Bolna key stays on the server. Limit call length to 5 minutes, and rate-limit starts.
 
 ## Testing
 

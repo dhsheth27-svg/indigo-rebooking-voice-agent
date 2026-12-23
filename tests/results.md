@@ -19,7 +19,7 @@ Graded from Bolna's executions API: each execution's transcript and its function
 
 **Cost:**
 - **Per full call: $0.14, about ₹12 at ₹85 per dollar.** Measured: Bolna's charge on full calls the agent ended itself, about 2 min 10 s (05f401f4, ffe5d491; 13.75 credits each).
-- **Resolution rate: 70%** (estimate, pilot target), so **about ₹17 per resolved call**.
+- **Resolution rate: 70%** (estimate, pilot target), so **about ₹17 per resolved call** (estimate).
 - **Human call ₹45** (estimate, Mesa voice sprint cost model). **Saving about ₹6.8 lakh a month at 35,000 calls** (estimate).
 - Note: test calls were often ended early by the tester once the case had passed.
 

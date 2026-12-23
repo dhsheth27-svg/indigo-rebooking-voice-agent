@@ -7,7 +7,7 @@ flowchart LR
   Caller["Caller on Bolna web call or chat<br/>(Bolna dashboard)"]
 
   subgraph Bolna["Bolna agent adc6cd75…"]
-    STT["STT: Deepgram nova-3 (en)<br/>fallback: Sarvam saaras:v3"]
+    STT["STT: Deepgram nova-3 (en), endpointing 500 ms<br/>fallback: Deepgram nova-2"]
     LLM["LLM: gpt-4.1-mini, temp 0.2<br/>fallback: gpt-4o-mini<br/>prompt: agent/prompt.md"]
     TTS["TTS: ElevenLabs Nainsi (Indian English)<br/>fallback: Polly Kajal"]
     Tools["Tools: agent/tools.json"]
@@ -29,14 +29,15 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  A["Welcome: Riya, AI assistant from IndiGo,<br/>asks PNR + last name"] --> B["Read PNR back once"]
-  B --> C{"get_booking"}
+  A["Welcome: Riya, AI assistant from IndiGo,<br/>asks PNR + last name"] --> B["Read PNR back once,<br/>B as in Bombay"]
+  B -- "caller says yes" --> C{"get_booking"}
+  B -- "caller corrects" --> B
   C -- 404 --> D{"First failure?"}
   D -- yes --> B
   D -- no --> T["Handover: passing your call to a colleague,<br/>then end the call (no tool call)"]
   C -- "401 / 5xx / timeout" --> F["Failure line, offer colleague"] --> T
   C -- "200, not cancelled" --> Z["Flight unchanged, close"]
-  C -- "200, cancelled" --> E["Explain flight, route, date, reason"]
+  C -- "200, cancelled" --> E["Explain flight, route, date, time,<br/>reason from status_reason; apologise;<br/>rebook or refund"]
   E --> G{"get_alternative_flights"}
   G --> H["Offer only options with free seats (max 3)"]
   H --> I{"Passenger"}

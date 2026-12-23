@@ -24,7 +24,7 @@ She hands over to a colleague when asked, after two failed checks, or when a cal
 ## Cost (Bolna's actual charges, plus labelled estimates)
 - **Per full call: $0.14, about ₹12** at ₹85 per dollar. Measured: Bolna's charge on full calls the agent ended itself, about 2 min 10 s long.
   - The two such calls are 05f401f4 (131 s) and ffe5d491 (126 s), 13.75 credits each.
-- **Resolution rate: 70%** (estimate, pilot target). **Cost per resolved call: about ₹17**, that is ₹12 ÷ 0.7.
+- **Resolution rate: 70%** (estimate, pilot target). **Cost per resolved call: about ₹17** (estimate), that is ₹12 ÷ 0.7.
 - **Against a human:** one human call costs **₹45** (estimate, Mesa voice sprint cost model).
 - **Saving: about ₹6.8 lakh a month at 35,000 calls (estimate).** 35,000 × (70% × ₹45 − ₹12).
 - Note: test calls were often ended early by the tester once the case had passed. Their average length (107 s) and cost ($0.11) are not real call figures, and the share that ended in a rebook or refund is not a resolution rate.
