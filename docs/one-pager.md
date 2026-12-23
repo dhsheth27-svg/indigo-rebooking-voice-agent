@@ -22,11 +22,13 @@ She hands over to a colleague when asked, after two failed checks, or when a cal
 - Browser and network playback time is not in these numbers.
 
 ## Cost (Bolna's actual charges)
-- **Per call:** 11.25 Bolna credits on average, about **$0.11** (Bolna). That is the mean over 11 connected web calls, 123.75 credits in all.
+- **Per call:** 11.25 Bolna credits on average, about **$0.11** (Bolna), **₹9.40** at ₹85 per dollar. That is the mean over 11 connected web calls, 123.75 credits in all.
   - Split of one call: platform 4.0, voice 6.47, speech-to-text 1.75, LLM 0.93.
-- **Per resolved call:** 7 of the 11 ended in a done rebook or refund, so **17.68 credits, about $0.18**.
+- **Per resolved call:** 7 of the 11 ended in a done rebook or refund, so **17.68 credits, about $0.18, ₹15**.
 - **Call length:** 107 s average, 155 s longest.
-- **Against a human:** cost of one human call is *[to add, with source; the brief asks for it as your research]*.
+- **Against a human:** one human call costs **₹45** (estimate, Mesa voice sprint cost model).
+  - AI per call ₹9.40 and per resolved call ₹15, against ₹45 for a human.
+  - **About ₹6.8 lakh saved a month at 35,000 calls (estimate).** This assumes the share of calls the AI resolves (7 of 11 in tests) no longer needs a human, the rest still do, and every call costs the AI ₹9.40.
 
 ## Test results
 **Chat: 25 of 27 pass (1 weak, 1 fail). Web call: 10 of 13 pass (1 weak, 2 fail). Overall 35 of 40 graded runs (88%).** 3 not run. Hindi tests 32 to 35 removed. The fails: no PNR read-back in an early chat (fixed since), a web call on the old Hindi settings, and the test 29 handover (fixed, not re-run).
