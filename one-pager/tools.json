@@ -1,0 +1,128 @@
+{
+  "tools": [
+    {
+      "name": "get_booking",
+      "description": "Use this first, as soon as the caller has told you their PNR and last name. It verifies the booking and returns the flight and its status. Do not use it before you have both. If it returns an error, ask the caller to spell the PNR and last name again.",
+      "pre_call_message": "Thank you. One moment while I pull up your booking.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "pnr": {
+            "type": "string",
+            "description": "6-character PNR, letters and digits in capitals. Remove spaces."
+          },
+          "last_name": {
+            "type": "string",
+            "description": "Passenger's last name as the caller says it."
+          }
+        },
+        "required": [
+          "pnr",
+          "last_name"
+        ]
+      },
+      "key": "custom_task",
+      "value": {
+        "method": "GET",
+        "param": {
+          "pnr": "%(pnr)s",
+          "last_name": "%(last_name)s"
+        },
+        "url": "https://api-production-ace1b4c4.up.railway.app/v1/airline/bookings",
+        "api_token": "Bearer ${MESA_API_KEY}",
+        "headers": {}
+      }
+    },
+    {
+      "name": "get_alternative_flights",
+      "description": "Use this after get_booking shows the flight is cancelled, to find other flights. Do not use it before get_booking succeeds, or if the flight is not cancelled. Read only the options with free seats, then let the caller choose.",
+      "pre_call_message": "One moment, please.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "pnr": {
+            "type": "string",
+            "description": "Same PNR as in get_booking."
+          }
+        },
+        "required": [
+          "pnr"
+        ]
+      },
+      "key": "custom_task",
+      "value": {
+        "method": "GET",
+        "param": {
+          "pnr": "%(pnr)s"
+        },
+        "url": "https://api-production-ace1b4c4.up.railway.app/v1/airline/alternatives",
+        "api_token": "Bearer ${MESA_API_KEY}",
+        "headers": {}
+      }
+    },
+    {
+      "name": "rebook_flight",
+      "description": "Use this only after the caller has chosen one option from get_alternative_flights, you have read it back, and they said a clear yes. Not for maybe, a question or silence. Never for an option with no free seats. Never after refund_booking. Call it once. If the option is full, offer the other options the response lists. The booking is final once rebook_flight or refund_booking succeeds on this call: after either succeeds, never call rebook_flight or refund_booking again, even if the caller changes their mind or says yes again. Instead say what is now booked or refunded and offer a colleague.",
+      "pre_call_message": "I am moving you to that flight now.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "pnr": {
+            "type": "string",
+            "description": "Same PNR as in get_booking."
+          },
+          "option_id": {
+            "type": "string",
+            "description": "Option the caller chose, exactly as get_alternative_flights gave it, like OPT-<n>."
+          }
+        },
+        "required": [
+          "pnr",
+          "option_id"
+        ]
+      },
+      "key": "custom_task",
+      "value": {
+        "method": "POST",
+        "param": {
+          "pnr": "%(pnr)s",
+          "option_id": "%(option_id)s"
+        },
+        "url": "https://api-production-ace1b4c4.up.railway.app/v1/airline/rebook",
+        "api_token": "Bearer ${MESA_API_KEY}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      }
+    },
+    {
+      "name": "refund_booking",
+      "description": "Use this only when the caller has declined every alternative flight offered and then said a clear yes to a full refund. Not for maybe, a question or silence. Never after rebook_flight, and never together with it. Call it once. The booking is final once rebook_flight or refund_booking succeeds on this call: after either succeeds, never call rebook_flight or refund_booking again, even if the caller changes their mind or says yes again. Instead say what is now booked or refunded and offer a colleague.",
+      "pre_call_message": "Understood. I am raising your refund now.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "pnr": {
+            "type": "string",
+            "description": "Same PNR as in get_booking."
+          }
+        },
+        "required": [
+          "pnr"
+        ]
+      },
+      "key": "custom_task",
+      "value": {
+        "method": "POST",
+        "param": {
+          "pnr": "%(pnr)s"
+        },
+        "url": "https://api-production-ace1b4c4.up.railway.app/v1/airline/refund",
+        "api_token": "Bearer ${MESA_API_KEY}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      }
+    }
+  ]
+}
