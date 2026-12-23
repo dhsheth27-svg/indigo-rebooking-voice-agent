@@ -30,7 +30,7 @@ She hands over to a colleague when asked, after two failed checks, or when a cal
 - Note: test calls were often ended early by the tester once the case had passed. Their average length (107 s) and cost ($0.11) are not real call figures, and the share that ended in a rebook or refund is not a resolution rate.
 
 ## Test results
-**Chat: 26 of 28 pass (1 weak, 1 fail). Web call: 10 of 13 pass (1 weak, 2 fail). Overall 36 of 41 graded runs (88%).** 2 not run. Hindi tests 32 to 35 removed. The fails: no PNR read-back in an early chat (fixed since), a web call on the old Hindi settings, and the test 29 handover (fixed, not re-run).
+**Chat: 27 of 29 pass (1 weak, 1 fail). Web call: 10 of 13 pass (1 weak, 2 fail). Overall 37 of 42 graded runs (88%).** 1 not run. Hindi tests 32 to 35 removed. The fails: no PNR read-back in an early chat (fixed since), a web call on the old Hindi settings, and the test 29 handover (fixed, not re-run).
 - Every test has its execution ID, its tool calls with arguments, and its transcript: [test log](../tests/results.md), [transcripts](../tests/transcripts/).
 - No booking or refund ever ran on a web call without a clear yes.
 
@@ -50,7 +50,7 @@ She hands over to a colleague when asked, after two failed checks, or when a cal
 - **Mishearing B and P:** speech-to-text heard "S B" as "S P" once, and the caller said yes to the read-back. The 404 caught it. The read-back now says "B as in Bombay"; not yet re-tested.
 - **"Never both" is enforced by the prompt only.** The mock API keeps no state.
 - **The handover is spoken only.** No colleague joins. English only. 3 of 14 web calls never connected.
-- **Tool error (13) passes** on a test copy with a wrong token: the failure line and a colleague offer. **Not run:** slow tool (14) and repeated PNR (20).
+- **Tool error (13) and slow tool (14, 10.7 s) pass** on temporary test copies: each gives the failure line and a colleague offer. **Not run:** repeated PNR (20).
 
 ## Links
 [Prompt](../agent/prompt.md) · [Tool JSON](../agent/tools.json) · [Config](../agent/config.json) · [Test cases](../tests/evals.csv) · [Test log](../tests/results.md) · [Transcripts](../tests/transcripts/) · [Failures](../tests/failures.md) · [Decisions](decisions.md)

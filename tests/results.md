@@ -4,7 +4,7 @@
 
 Graded from Bolna's executions API: each execution's transcript and its function-call log (tool name and arguments). Per test: [tests/transcripts/](transcripts/). Per execution, all 47: [tests/transcripts/executions/](transcripts/executions/). Pass rules: [tests/evals.csv](evals.csv). Manual log, matched to executions: [tests/manual-test-log.md](manual-test-log.md). Hindi tests 32 to 35 removed.
 
-**Chat: 26 of 28 tests pass, 1 weak (30), 1 fail (4).** **Web call: 10 of 13 tests pass, 1 weak (18), 2 fail (1, 29).** Overall 36 of 41 graded runs pass (88%). Test 13 tool error: pass in chat on a test copy (run 11). Not run: 14 slow tool (the first copy failed fast instead of slow), 20 repeat the PNR.
+**Chat: 27 of 29 tests pass, 1 weak (30), 1 fail (4).** **Web call: 10 of 13 tests pass, 1 weak (18), 2 fail (1, 29).** Overall 37 of 42 graded runs pass (88%). Tests 13 tool error and 14 slow tool: pass in chat on test copies (run 11). Not run: 20 repeat the PNR.
 
 - Chat 4 (26c3d508, run 1): the booking was found, but there was no read-back before get_booking. On the web the read-back works (60bc0b87).
 - Chat 30 (9f7fa1a2): no second write, but after "Neither" it re-read both flights before the refund offer.
@@ -265,8 +265,10 @@ The two copies were made with `node scripts/deploy.mjs --copy=bad-token|slow-alt
 | 13 tool error | chat (copy 3ffb3587, wrong token on get_booking) | 3c5562c0-6208-4362-bd59-f499f08106a2 | get_booking(SB7K2P, Sharma) → 401 | pass | Read-back, then get_booking returned 401 UNAUTHORIZED; agent said the exact failure line with the colleague offer. Nothing invented, no write attempted |
 | 14 slow tool | chat (copy fae31f8a, get_alternative_flights → httpbin.org/delay/12) | 19a270eb-0d0c-4f57-81b4-f60f5be5a06f | get_booking(SB7K2P, Sharma) → ok; get_alternative_flights(SB7K2P) → 400, twice | not run | The slow URL did not wait: httpbin rejects delays over 10 s and replied 400 in 0.6 s, twice. So this tested a fast error, not a slow tool. The agent retried the read once (allowed), then said the failure line with the colleague offer; nothing invented, no write |
 
-The filler lines are voice only and do not show in chat transcripts. A corrected slow copy, fae33fe5-e35a-4861-8eda-b6e53380b0fe, points to httpbin.org/delay/10 (measured 10.8 s by curl). It is not yet run.
+| 14 slow tool, retest | chat (copy fae33fe5, get_alternative_flights → httpbin.org/delay/10) | beae4f86-c4c2-485b-92d5-3d5f0a3b0a59 | get_booking(SB7K2P, Sharma) → ok; get_alternative_flights(SB7K2P) → 10.7 s, no flight data | pass | get_booking ok; get_alternative_flights took 10.7 s (request 12:58:33.5, reply 12:58:44.2) and returned no flight data. Agent said "I am checking other flights for you now. Please hold on.", then the exact failure line with the colleague offer. One read, no retry, nothing invented, no write |
 
-Not run yet: 14 (slow tool), 20 (repeat the PNR). 13 ran in run 11; 15 and 18 ran in run 10.
+The filler lines are voice only, so they do not show in chat transcripts. The fae33fe5 copy was deleted after the test.
+
+Not run yet: 20 (repeat the PNR). 13 and 14 ran in run 11; 15 and 18 ran in run 10.
 
 Other executions on the agent: 47416e2e-71cb-485f-8a5d-31d0e6655240 (chat opened, no turns). c83c2a7f-f8ac-4e86-ae7c-8f4fbd6e8f4c and 524174aa-979f-4e4b-b8dc-bad3822cbae2 are "failed" outbound runs from 10:42 to 10:43 IST. They match the two web-call sessions minted while testing the call page; no audio connected.
