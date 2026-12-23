@@ -1,0 +1,17 @@
+# Decisions
+
+Each entry: choice · reason · trade-off.
+
+- **New repo `indigo-rebooking`** · clean start for one agent and one public repo · the old `voice-agent` folder is left untouched.
+- **Prompt in plain English, short sections** · CLAUDE.md asks for short English turns; Bolna's prompt skill asks for Hindi-first numbered sections · less like Bolna's house style, easier to read and test.
+- **Full PUT on every deploy, with a backup first** · Bolna's PATCH cannot change tools, LLM or task settings · a bad deploy replaces everything, so `backups/` keeps each previous version.
+- **Tools as `tools` + `tools_params`** · the v2 agent API keeps call details apart from the function definitions · the repo's `tools.json` stays in the brief's paste format; the deploy script splits it.
+- **No `X-Mesa-Soft-Errors` header yet** · CLAUDE.md adds it only if Bolna hides error bodies from the LLM · must be checked in chat with Kumar (404) before relying on it.
+- **Transfer tool left out** · `TRANSFER_NUMBER` is empty and Bolna needs a destination · the agent says it will connect a colleague but cannot; add the number and redeploy.
+- **STT language `en`, not `en-IN`** · Bolna rejects `en-IN` for nova-3 · Indian names and PNRs rely on the keywords list.
+- **Voice: ElevenLabs "Nainsi - Conversational" (Indian female)** · Indian English accent, turbo model for speed · not yet heard on a call.
+- **Fallbacks: LLM gpt-4o-mini, STT Sarvam saaras:v3, TTS Polly Kajal (en-IN neural)** · one each as CLAUDE.md asks, from voices this account lists · LLM fallback is the same provider (OpenAI), so it covers a model outage, not an OpenAI outage.
+- **Telephony provider `plivo`** · Bolna's example for Indian calls; web calls do not use it · untested until a phone call is placed.
+- **Call length 300 s** · CLAUDE.md asks for a 5-minute limit on the public page · long calls with many changes of mind may be cut.
+- **Extractions as Bolna dispositions** · Bolna docs say legacy extraction was removed and dispositions power extractions · existing dispositions are not updated by the deploy script.
+- **API keeps no state** · rebook and refund on the same PNR both succeed · the "never both" rule rests on the prompt alone.

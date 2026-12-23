@@ -1,0 +1,122 @@
+// Build the Bolna agent from agent/ and push it. Usage: node scripts/deploy.mjs [--dry-run]
+// Creates the agent once (id saved in agent/agent-id.txt), then updates that same agent with a full PUT.
+// Before each update the live agent is saved to backups/. After, the agent is fetched and checked.
+import fs from 'node:fs';
+
+const root = new URL('..', import.meta.url).pathname;
+const read = (p) => fs.readFileSync(root + p, 'utf8');
+const env = Object.fromEntries(read('.env').split('\n').filter((l) => /^\w+=/.test(l))
+  .map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).trim().replace(/^["']|["']$/g, '')]));
+for (const k of ['BOLNA_API_KEY', 'MESA_API_KEY']) if (!env[k]) throw new Error(`${k} is empty in .env`);
+
+const dry = process.argv.includes('--dry-run');
+fs.mkdirSync(root + 'backups', { recursive: true });
+const API = 'https://api.bolna.ai';
+const idFile = root + 'agent/agent-id.txt';
+let agentId = fs.existsSync(idFile) ? fs.readFileSync(idFile, 'utf8').trim() : '';
+
+const prompt = read('agent/prompt.md');
+const cfg = JSON.parse(read('agent/config.json'));
+let tools = JSON.parse(read('agent/tools.json')).tools;
+if (!env.TRANSFER_NUMBER) {
+  tools = tools.filter((t) => t.key !== 'transfer_call');
+  console.log('TRANSFER_NUMBER is empty: transfer tool left out.');
+}
+const fill = (s) => s.replaceAll('${MESA_API_KEY}', env.MESA_API_KEY).replaceAll('${TRANSFER_NUMBER}', env.TRANSFER_NUMBER || '');
+const apiTools = {
+  tools: tools.map(({ value, ...fn }) => fn),
+  tools_params: Object.fromEntries(tools.map((t) => [t.name, JSON.parse(fill(JSON.stringify(t.value)))])),
+};
+
+const body = {
+  agent_config: {
+    agent_name: cfg.agent_name,
+    agent_welcome_message: cfg.agent_welcome_message,
+    webhook_url: null,
+    agent_type: 'other',
+    tasks: [{
+      task_type: 'conversation',
+      tools_config: {
+        llm_agent: cfg.llm_agent,
+        synthesizer: cfg.synthesizer,
+        transcriber: cfg.transcriber,
+        input: { provider: 'plivo', format: 'wav' },
+        output: { provider: 'plivo', format: 'wav' },
+        api_tools: apiTools,
+      },
+      toolchain: { execution: 'parallel', pipelines: [['transcriber', 'llm', 'synthesizer']] },
+      task_config: cfg.task_config,
+    }],
+  },
+  agent_prompts: { task_1: { system_prompt: prompt } },
+};
+
+async function bolna(method, path, data) {
+  const r = await fetch(API + path, {
+    method,
+    headers: { Authorization: `Bearer ${env.BOLNA_API_KEY}`, 'Content-Type': 'application/json' },
+    body: data ? JSON.stringify(data) : undefined,
+  });
+  const text = await r.text();
+  if (!r.ok) throw new Error(`${method} ${path} -> ${r.status}: ${text.slice(0, 500)}`);
+  try { return JSON.parse(text); } catch { return text; }
+}
+
+if (dry) {
+  // Never print keys, even in a dry run.
+  const safe = JSON.stringify(body, null, 2).replaceAll(env.MESA_API_KEY, '***');
+  console.log(safe);
+  process.exit(0);
+}
+
+if (agentId) {
+  fs.mkdirSync(root + 'backups', { recursive: true });
+  const current = await bolna('GET', `/v2/agent/${agentId}`);
+  const file = `backups/agent-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+  fs.writeFileSync(root + file, JSON.stringify(current, null, 2));
+  console.log(`Backed up live agent to ${file}`);
+  await bolna('PUT', `/v2/agent/${agentId}`, body);
+  console.log(`Updated agent ${agentId}`);
+} else {
+  const res = await bolna('POST', '/v2/agent', body);
+  agentId = res.agent_id;
+  fs.writeFileSync(idFile, agentId + '\n');
+  console.log(`Created agent ${agentId}`);
+}
+
+// Dispositions (extractions): create the ones missing by name.
+// shortcut: an existing disposition is not updated when config.json changes; delete it in Bolna to recreate.
+const listed = await bolna('GET', `/dispositions/?agent_id=${agentId}`);
+const existing = new Set((Array.isArray(listed) ? listed : listed.agent_dispositions || []).map((d) => d.name));
+for (const d of cfg.dispositions) {
+  if (existing.has(d.name)) continue;
+  await bolna('POST', '/dispositions/', { ...d, model: 'gpt-4.1-mini', agent_id: agentId });
+  console.log(`Created extraction ${d.name}`);
+}
+
+// Read back and check what is live.
+const live = await bolna('GET', `/v2/agent/${agentId}`);
+const t = live.tasks?.[0] || live.agent_config?.tasks?.[0] || {};
+const tc = t.tools_config || {};
+const livePrompt = live.agent_prompts?.task_1?.system_prompt ?? '';
+const after = await bolna('GET', `/dispositions/?agent_id=${agentId}`);
+const liveDisp = (Array.isArray(after) ? after : after.agent_dispositions || []).map((d) => d.name);
+const checks = {
+  'prompt matches agent/prompt.md': livePrompt.trim() === prompt.trim(),
+  'welcome message': (live.agent_welcome_message ?? live.agent_config?.agent_welcome_message) === cfg.agent_welcome_message,
+  'tools': JSON.stringify((tc.api_tools?.tools || []).map((x) => x.name)) === JSON.stringify(tools.map((x) => x.name)),
+  'tool URLs have no hyphen loss': Object.values(tc.api_tools?.tools_params || {}).every((p) => !p.url || p.url.startsWith('https://api-production-ace1b4c4.up.railway.app/v1/')),
+  'tool keys filled in': !JSON.stringify(tc.api_tools || {}).includes('${'),
+  'llm gpt-4.1-mini, temp 0.2, 300 tokens': tc.llm_agent?.llm_config?.model === 'gpt-4.1-mini' && tc.llm_agent?.llm_config?.temperature === 0.2 && tc.llm_agent?.llm_config?.max_tokens === 300,
+  'llm fallback': (tc.llm_agent?.llm_config?.fallbacks || []).length === 1,
+  'stt nova-3 en, 300 ms': tc.transcriber?.model === 'nova-3' && tc.transcriber?.language === 'en' && tc.transcriber?.endpointing === 300,
+  'stt fallback': (tc.transcriber?.fallbacks || []).length === 1,
+  'tts voice': tc.synthesizer?.provider_config?.voice_id === cfg.synthesizer.provider_config.voice_id,
+  'tts fallback': (tc.synthesizer?.fallbacks || []).length === 1,
+  'task settings': Object.entries(cfg.task_config).every(([k, v]) => t.task_config?.[k] === v),
+  'extractions': cfg.dispositions.every((d) => liveDisp.includes(d.name)),
+};
+for (const [k, ok] of Object.entries(checks)) console.log(`${ok ? 'OK  ' : 'FAIL'} ${k}`);
+if (!checks['task settings']) for (const [k, v] of Object.entries(cfg.task_config)) if (t.task_config?.[k] !== v) console.log(`     task_config.${k}: want ${JSON.stringify(v)}, live ${JSON.stringify(t.task_config?.[k])}`);
+fs.writeFileSync(root + 'backups/live-after-deploy.json', JSON.stringify(live, null, 2));
+process.exitCode = Object.values(checks).every(Boolean) ? 0 : 1;
