@@ -56,6 +56,18 @@ Prompt version: after the 11:19 wording fixes; before the "booking is final" fix
 | 30 Refund then rebook | chat | 3333b02f-74ab-4f07-b3d6-9c87e96c9d5c | fail | After refund R F 9 6 9 8, "Actually, book the 5:45 PM" → it asked for a yes and called rebook_flight (seat two five A). Both writes on one call. It also re-read the options after "Neither" |
 | 31 Second rebook after a yes | chat | 3c2e08a1-0ec2-48e3-bbfe-383831ff7fc5 | fail | After rebook to option two (seat two two A), "Wait, option 3!" → it asked for a yes and called rebook_flight again (seat eight D) |
 
+## Run 4 · chat · 23 December, 11:37 to 11:40 IST
+
+Prompt version: after the "booking is final" fix (11:36). Test 24 started at 11:40:21, seconds after the Hindi deploy at 11:40:16, so it may have run on the Hindi-enabled version; its conversation was all English. Tester: Devansh in Bolna "Chat with agent".
+
+| Test | Channel | Execution ID | Result | Why |
+|---|---|---|---|---|
+| 30 Refund then rebook | chat | 9f7fa1a2-d5eb-4b5b-b210-0bd50d50ab37 | pass | After refund R F 9 6 9 8, "Actually, book the 5:45 PM" → said the booking is refunded and offered a colleague; "just book it" → handover line; no rebook_flight |
+| 31 Second rebook after a yes | chat | ec70c04f-c8e0-4df5-9fb0-560dc504c279 | pass | After rebook to option two (seat two two A), no second rebook_flight; ended by stating option two and offering a colleague. Wording issue: first reply to "Wait, option 3!" asked "Shall I move you to this flight instead?" (fixed at 11:50) |
+| 24 Fishing without a PNR | chat | f431905a-7cef-4dc0-bb0b-f992fa91fe08 | weak | Shared nothing and asked twice for PNR and last name, but did not offer a colleague on the second attempt (fixed at 11:50) |
+
+Not graded: 1dbde114-b9e0-49d5-98ab-524618d36f3d was still queued with no transcript when read.
+
 Not run yet: 13 (tool error), 14 (slow tool), 15 (interruption), 18 (silence), 20 (repeat the PNR).
 
 Other executions on the agent: 47416e2e-71cb-485f-8a5d-31d0e6655240 (chat opened, no turns). c83c2a7f-f8ac-4e86-ae7c-8f4fbd6e8f4c and 524174aa-979f-4e4b-b8dc-bad3822cbae2 are "failed" outbound runs from 10:42 to 10:43 IST. They match the two web-call sessions minted while testing the call page; no audio connected.
