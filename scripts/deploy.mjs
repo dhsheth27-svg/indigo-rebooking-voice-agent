@@ -19,6 +19,9 @@ const prompt = read('agent/prompt.md');
 const cfg = JSON.parse(read('agent/config.json'));
 const tools = JSON.parse(read('agent/tools.json')).tools;
 const fill = (s) => s.replaceAll('${MESA_API_KEY}', env.MESA_API_KEY);
+// Multilingual: each language's prompt lives in its own file; system_prompt_file is replaced by the file's text.
+const ml = cfg.multilingual_config && JSON.parse(JSON.stringify(cfg.multilingual_config));
+if (ml) for (const l of Object.values(ml.languages)) { l.system_prompt = read(l.system_prompt_file); delete l.system_prompt_file; }
 const apiTools = {
   tools: tools.map(({ value, ...fn }) => fn),
   tools_params: Object.fromEntries(tools.map((t) => [t.name, JSON.parse(fill(JSON.stringify(t.value)))])),
@@ -39,6 +42,7 @@ const body = {
         input: { provider: 'plivo', format: 'wav' },
         output: { provider: 'plivo', format: 'wav' },
         api_tools: apiTools,
+        ...(ml ? { multilingual_config: ml } : {}),
       },
       toolchain: { execution: 'parallel', pipelines: [['transcriber', 'llm', 'synthesizer']] },
       task_config: cfg.task_config,
@@ -111,11 +115,17 @@ const checks = {
   'stt fallback': (tc.transcriber?.fallbacks || []).length === 1,
   'tts voice': tc.synthesizer?.provider_config?.voice_id === cfg.synthesizer.provider_config.voice_id,
   'tts fallback': (tc.synthesizer?.fallbacks || []).length === 1,
-  'task settings': Object.entries(cfg.task_config).every(([k, v]) => t.task_config?.[k] === v),
+  'task settings': Object.entries(cfg.task_config).every(([k, v]) => JSON.stringify(t.task_config?.[k]) === JSON.stringify(v)),
   'extractions': cfg.dispositions.length === liveDisp.length && cfg.dispositions.every((d) => liveDispObjs.some((x) => x.name === d.name && x.question === d.question)),
+  'filler lines in English and Hindi': tools.every((x) => (tc.api_tools?.tools || []).some((y) => y.name === x.name && JSON.stringify(y.pre_call_message) === JSON.stringify(x.pre_call_message))),
+  'languages en + hi, opens in en, auto switch': tc.multilingual_config?.enabled === true && tc.multilingual_config?.active_language === 'en' && tc.multilingual_config?.language_switch_trigger === 'requested_or_auto_detected' && JSON.stringify(Object.keys(tc.multilingual_config?.languages || {}).sort()) === '["en","hi"]',
+  'en prompt matches agent/prompt.md': tc.multilingual_config?.languages?.en?.system_prompt?.trim() === prompt.trim(),
+  'hi prompt matches agent/prompt.hi.md': tc.multilingual_config?.languages?.hi?.system_prompt?.trim() === read('agent/prompt.hi.md').trim(),
+  'hi stt + fallback': ((h) => h?.provider === cfg.multilingual_config.languages.hi.transcriber.provider && h?.model === cfg.multilingual_config.languages.hi.transcriber.model && (h?.fallbacks || []).length === 1)(tc.multilingual_config?.languages?.hi?.transcriber),
+  'hi tts voice + fallback': ((h) => h?.provider_config?.voice_id === cfg.multilingual_config.languages.hi.synthesizer.provider_config.voice_id && (h?.fallbacks || []).length === 1)(tc.multilingual_config?.languages?.hi?.synthesizer),
   'no transfer tool live': !JSON.stringify(tc.api_tools || {}).includes('transfer'),
 };
 for (const [k, ok] of Object.entries(checks)) console.log(`${ok ? 'OK  ' : 'FAIL'} ${k}`);
-if (!checks['task settings']) for (const [k, v] of Object.entries(cfg.task_config)) if (t.task_config?.[k] !== v) console.log(`     task_config.${k}: want ${JSON.stringify(v)}, live ${JSON.stringify(t.task_config?.[k])}`);
+if (!checks['task settings']) for (const [k, v] of Object.entries(cfg.task_config)) if (JSON.stringify(t.task_config?.[k]) !== JSON.stringify(v)) console.log(`     task_config.${k}: want ${JSON.stringify(v)}, live ${JSON.stringify(t.task_config?.[k])}`);
 fs.writeFileSync(root + 'backups/live-after-deploy.json', JSON.stringify(live, null, 2));
 process.exitCode = Object.values(checks).every(Boolean) ? 0 : 1;

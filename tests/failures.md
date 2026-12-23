@@ -15,3 +15,4 @@
 | Run 3, test 31 | After rebook_flight succeeded, "Wait, option 3!" led to a second rebook_flight | "Changed mind" rule did not say it applies only before the write | Same "booking is final" rule; "changed mind" now applies only before the write |
 | Run 3, test 30 | After "Neither", the agent read the options again before offering the refund | The insisted-refund rule told it to re-read options | Clearly declined every option → straight to the refund offer with the amount |
 | Run 3, test 24 | Caller without a PNR kept asking; agent kept asking for the PNR and never offered a colleague | No limit on attempts without a PNR | After the second attempt without PNR and last name, offer a colleague |
+| Deploy, 11:40 IST (avoided) | The "task settings" check compared values with `===`, so it would fail once "Are you still there?" became an English and Hindi pair | Objects are never `===` | The check now compares JSON text |
