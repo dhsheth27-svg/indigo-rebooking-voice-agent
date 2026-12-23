@@ -15,3 +15,6 @@ Each entry: choice · reason · trade-off.
 - **Call length 300 s** · CLAUDE.md asks for a 5-minute limit on the public page · long calls with many changes of mind may be cut.
 - **Extractions as Bolna dispositions** · Bolna docs say legacy extraction was removed and dispositions power extractions · existing dispositions are not updated by the deploy script.
 - **API keeps no state** · rebook and refund on the same PNR both succeed · the "never both" rule rests on the prompt alone.
+- **Web call via a Vercel function that mints a Bolna session** · keeps the Bolna key on the server; no Bolna login for visitors · Bolna calls the Web Call SDK a beta; it works on this account today.
+- **Rate limit in memory: 3 starts per IP per 10 minutes, 30 per hour overall** · stops casual abuse of our credit with no extra service · resets on a Vercel cold start.
+- **5-minute cap twice: agent `call_terminate` 300 s and a page timer** · CLAUDE.md asks for 5 minutes · a long legitimate call is cut at 5 minutes.
