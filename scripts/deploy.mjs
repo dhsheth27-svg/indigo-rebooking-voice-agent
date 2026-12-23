@@ -18,6 +18,13 @@ let agentId = fs.existsSync(idFile) ? fs.readFileSync(idFile, 'utf8').trim() : '
 const prompt = read('agent/prompt.md');
 const cfg = JSON.parse(read('agent/config.json'));
 const tools = JSON.parse(read('agent/tools.json')).tools;
+// --copy=bad-token | slow-alt: create a separate test agent with one broken tool; the live agent is untouched.
+const copy = (process.argv.find((a) => a.startsWith('--copy=')) || '').slice(7);
+if (copy === 'bad-token') tools.find((x) => x.name === 'get_booking').value.api_token = 'Bearer wrong-token-test';
+// httpbin waits 12 s before replying; no Mesa key is sent to it.
+if (copy === 'slow-alt') Object.assign(tools.find((x) => x.name === 'get_alternative_flights').value, { url: 'https://httpbin.org/delay/12', api_token: 'Bearer none' });
+if (copy && !['bad-token', 'slow-alt'].includes(copy)) throw new Error(`unknown --copy=${copy}`);
+if (copy) { agentId = ''; cfg.agent_name += ` · TEST COPY ${copy}`; }
 const fill = (s) => s.replaceAll('${MESA_API_KEY}', env.MESA_API_KEY);
 const apiTools = {
   tools: tools.map(({ value, ...fn }) => fn),
@@ -76,6 +83,13 @@ if (agentId) {
 } else {
   const res = await bolna('POST', '/v2/agent', body);
   agentId = res.agent_id;
+  if (copy) {
+    const c = await bolna('GET', `/v2/agent/${agentId}`);
+    const p = (c.tasks?.[0] || c.agent_config?.tasks?.[0]).tools_config.api_tools.tools_params;
+    const n = copy === 'bad-token' ? 'get_booking' : 'get_alternative_flights';
+    console.log(`Created test copy ${agentId} (${c.agent_name}): ${n} url ${p[n].url}, token ${p[n].api_token.replaceAll(env.MESA_API_KEY, '***')}`);
+    process.exit(0);
+  }
   fs.writeFileSync(idFile, agentId + '\n');
   console.log(`Created agent ${agentId}`);
 }
