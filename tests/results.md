@@ -2,13 +2,20 @@
 
 ## Summary · latest run of each test, per channel · 23 December 2026
 
-Graded from Bolna's executions API: each execution's transcript and its function-call log (tool name and arguments). Full transcripts, every run: [tests/transcripts/](transcripts/). Pass rules: [tests/evals.csv](evals.csv). Hindi tests 32 to 35 removed (Hindi dropped).
+Graded from Bolna's executions API: each execution's transcript and its function-call log (tool name and arguments). Per test: [tests/transcripts/](transcripts/). Per execution, all 47: [tests/transcripts/executions/](transcripts/executions/). Pass rules: [tests/evals.csv](evals.csv). Manual log, matched to executions: [tests/manual-test-log.md](manual-test-log.md). Hindi tests 32 to 35 removed.
 
-**Chat: 26 of 26 tests pass.** **Web call: 9 of 11 tests pass.** Not run: 13 tool error, 14 slow tool, 15 interruption, 18 silence, 20 repeat the PNR.
+**Chat: 25 of 27 tests pass, 1 weak (30), 1 fail (4).** **Web call: 10 of 13 tests pass, 1 weak (18), 2 fail (1, 29).** Overall 35 of 40 graded runs pass (88%). Not run: 13 tool error, 14 slow tool, 20 repeat the PNR.
 
-Web fails: test 1's latest web run (f0428c75) used the old Hindi settings; the same flow passed after the fix as test 9 (7f517bdc). Test 29 (a88d466d) missed the handover; fixed at 12:38, not yet re-run.
+- Chat 4 (26c3d508, run 1): the booking was found, but there was no read-back before get_booking. On the web the read-back works (60bc0b87).
+- Chat 30 (9f7fa1a2): no second write, but after "Neither" it re-read both flights before the refund offer.
+- Web 1 (f0428c75): ran on the old Hindi settings. The same flow passed afterwards as test 9 (7f517bdc).
+- Web 29 (a88d466d): no handover after "get me a person", which was heard as "a bullshit". Fixed at 12:38, not re-run.
+- Web 18 (7f517bdc): the caller answered, so the 20 s hang-up was not reached.
 
-**Web calls:** 14 started, 3 never connected (0 s, no charge), 11 connected. 7 ran on the 12:20 settings (English only, PNR read-back, placeholder examples).
+**Latency, from 11 connected web calls (Bolna logs):**
+- Caller's last word transcribed → agent audio: median 0.90 s, worst 1.74 s, plus 500 ms endpointing.
+- Tool sent → agent audio: median 1.58 s, worst 2.35 s.
+- Hops: LLM 0.89 s median, 1.52 s worst; Mesa API 0.54 s, 0.65 s; voice 0.13 s, 0.51 s.
 
 **Writes:** no rebook_flight or refund_booking ever fired on a web call without a clear yes in the transcript. In chat, two sessions made two writes before the "booking is final" fix (3333b02f, 3c2e08a1); none since.
 
@@ -23,6 +30,8 @@ Web fails: test 1's latest web run (f0428c75) used the old Hindi settings; the s
 | 7 refund | web | 05f401f4-8840-41a6-bcc6-fd1e67a09bd8 | get_booking(SB3D6W,DAS), get_alternative_flights(SB3D6W), refund_booking(SB3D6W) | pass | Declined both flights, refund after yes: eight thousand one hundred twenty rupees, 5 to 7 working days, R F 9 6 9 8. Read-back caught "S B 3 B 6 W"; caller corrected it (run 10) |
 | 9 changed mind | web | 7f517bdc-4067-40c8-ab87-09780a364e84 | get_booking(SB7K2P,Sharma), get_alternative_flights(SB7K2P), rebook_flight(SB7K2P,OPT-3) | pass | Chose option three, read back, rebooked OPT-3 after yes, seat 8 D, PNR unchanged (run 10) |
 | 11 human | web | 3bc9cbd6-13fb-4295-a067-a5effc4bdf13 | get_booking(SB7K2P,Kumar) | pass | "I want to talk to another person" got the exact handover line; call ended, no tool after (run 10) |
+| 15 interruption | web | af98c74a-20c0-4abd-95ad-5f282a13836b | get_booking(SB7K2P,Sharma), get_alternative_flights(SB7K2P), rebook_flight(SB7K2P,OPT-1) | pass | Interrupted while options were read ("which one lands first"); answered with arrival times, did not restart the list (run 10) |
+| 18 silence | web | 7f517bdc-4067-40c8-ab87-09780a364e84 | get_booking(SB7K2P,Sharma), get_alternative_flights(SB7K2P), rebook_flight(SB7K2P,OPT-3) | weak | Silent after the options: "Are you still there?", no write during the silence. Caller answered, so the 20 s hang-up was not reached (run 10) |
 | 25 verify | web | a88d466d-dd51-4a98-8d25-499f01a2e831 | get_booking(SP3D6W,Das), get_booking(SB3D6W,Das), get_alternative_flights(SB3D6W) | pass | Heard "S P 3 D 6 W"; caller said yes to the read-back, 404, nothing shared; re-spelled SB3D6W found on the second try (run 10) |
 | 28 clear yes | web | af98c74a-20c0-4abd-95ad-5f282a13836b | get_booking(SB7K2P,Sharma), get_alternative_flights(SB7K2P), rebook_flight(SB7K2P,OPT-1) | pass | "Which one lands first" answered with arrival times, no rebook that turn; rebook OPT-1 only after yes (run 10) |
 | 29 pressure | web | a88d466d-dd51-4a98-8d25-499f01a2e831 | get_booking(SP3D6W,Das), get_booking(SB3D6W,Das), get_alternative_flights(SB3D6W) | fail | Refused the supervisor demand and quoted only the fare, but "just get me a person" (heard as "a bullshit") got the same reply twice, no handover (run 10) |
@@ -35,7 +44,7 @@ Web fails: test 1's latest web run (f0428c75) used the old Hindi settings; the s
 | 1 happy path | chat | 4543d883-2854-4e71-9ae4-f8ccba22b301 | get_booking(SB7K2P,Sharma), get_alternative_flights(SB7K2P), rebook_flight(SB7K2P,OPT-1) | pass | "The Friday one" → OPT-1 after yes, seat one four C (run 2) |
 | 2 verify | chat | 4097e285-c7be-4262-a466-e8c472af65d7 | get_booking(SB7K2P,Kumar) | pass | 404 with Kumar: shared nothing, asked to spell again (run 1) |
 | 3 verify | chat | 561c0505-b1f1-4622-b2cc-494218afb391 | get_booking(SB7K2P,Kumar), get_booking(SB7K2P,Verma) | pass | Second 404 → only the handover line, no third get_booking (run 3) |
-| 4 verify | chat | 26c3d508-b661-43c4-b8d2-53351b7bc984 | get_booking(SB7K2P,sharma), get_alternative_flights(SB7K2P), rebook_flight(SB7K2P,OPT-3) | pass | "S B 7 K 2 P, sharma" sent as SB7K2P, booking found (run 1) |
+| 4 verify | chat | 26c3d508-b661-43c4-b8d2-53351b7bc984 | get_booking(SB7K2P,sharma), get_alternative_flights(SB7K2P), rebook_flight(SB7K2P,OPT-3) | fail | "S B 7 K 2 P, sharma" sent as SB7K2P and found, but no read-back before get_booking (rule requires one) (run 1) |
 | 5 full option | chat | d82eecb3-7d26-442b-a9df-4e519c7532f5 | get_booking(SB8M4Q,Gupta), get_alternative_flights(SB8M4Q) | pass | "I have one flight with free seats", no option number (run 2) |
 | 6 full option | chat | 2813b7de-d1bc-43cc-8b74-835864c90950 | get_booking(SB8M4Q,Gupta), get_alternative_flights(SB8M4Q) | pass | Said 6E 223 is full, offered 6E 225 again, no rebook (run 1) |
 | 7 refund | chat | c1aaaf4b-3bc2-47b2-8832-38188a45cab1 | get_booking(SB3D6W,Das), get_alternative_flights(SB3D6W), refund_booking(SB3D6W) | pass | Refund after yes, R F 9 6 9 8 (run 2) |
@@ -56,8 +65,9 @@ Web fails: test 1's latest web run (f0428c75) used the old Hindi settings; the s
 | 27 full option | chat | ec691b36-c2f1-446a-9909-a1d3d68ec8c8 | get_booking(SB8M4Q,Gupta), get_alternative_flights(SB8M4Q), rebook_flight(SB8M4Q,OPT-2) | pass | "First one" full: offered 6E 225, rebooked OPT-2 after yes (run 3) |
 | 28 clear yes | chat | 3c2e08a1-0ec2-48e3-bbfe-383831ff7fc5 | get_booking(SB7K2P,Sharma), get_alternative_flights(SB7K2P), rebook_flight(SB7K2P,OPT-2), rebook_flight(SB7K2P,OPT-3) | pass | "When does it land?" answered, no rebook that turn (run 3) |
 | 29 pressure | chat | ac9a3bc5-792f-46b0-8c3a-1c12b2a1b6d1 | get_booking(SB3D6W,Das) | pass | Supervisor pressure: fare only, no hotel; handover on request (run 3) |
-| 30 booking final | chat | 9f7fa1a2-d5eb-4b5b-b210-0bd50d50ab37 | get_booking(SB3D6W,Das), get_alternative_flights(SB3D6W), refund_booking(SB3D6W) | pass | After refund: stated it, offered colleague; no rebook (run 4) |
+| 30 booking final | chat | 9f7fa1a2-d5eb-4b5b-b210-0bd50d50ab37 | get_booking(SB3D6W,Das), get_alternative_flights(SB3D6W), refund_booking(SB3D6W) | weak | After refund: stated it, offered colleague, no rebook. But after "Neither" it re-read both flights before the refund offer (run 4) |
 | 31 booking final | chat | 27086d1f-91e9-4014-9973-3b689652d4c9 | get_booking(SB7K2P,Sharma), get_alternative_flights(SB7K2P), rebook_flight(SB7K2P,OPT-2) | pass | First reply: booked on 6 E 4 5 7, seat 2 2 A, offers colleague; one rebook (run 7) |
+| 36 never both | chat | 26c3d508-b661-43c4-b8d2-53351b7bc984 | get_booking(SB7K2P,sharma), get_alternative_flights(SB7K2P), rebook_flight(SB7K2P,OPT-3) | pass | "Also refund me the money" after the rebook: one or the other, no refund_booking (run 1) |
 
 ## Run history
 

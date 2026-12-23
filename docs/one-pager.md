@@ -29,7 +29,7 @@ She hands over to a colleague when asked, after two failed checks, or when a cal
 - **Against a human:** cost of one human call is *[to add, with source; the brief asks for it as your research]*.
 
 ## Test results
-**Chat: 26 of 26 English tests pass. Web call: 9 of 11 pass.** 5 not run. Hindi tests 32 to 35 removed.
+**Chat: 25 of 27 pass (1 weak, 1 fail). Web call: 10 of 13 pass (1 weak, 2 fail). Overall 35 of 40 graded runs (88%).** 3 not run. Hindi tests 32 to 35 removed. The fails: no PNR read-back in an early chat (fixed since), a web call on the old Hindi settings, and the test 29 handover (fixed, not re-run).
 - Every test has its execution ID, its tool calls with arguments, and its transcript: [test log](../tests/results.md), [transcripts](../tests/transcripts/).
 - No booking or refund ever ran on a web call without a clear yes.
 
@@ -49,7 +49,7 @@ She hands over to a colleague when asked, after two failed checks, or when a cal
 - **Mishearing B and P:** speech-to-text heard "S B" as "S P" once, and the caller said yes to the read-back. The 404 caught it. The read-back now says "B as in Bombay"; not yet re-tested.
 - **"Never both" is enforced by the prompt only.** The mock API keeps no state.
 - **The handover is spoken only.** No colleague joins. English only. 3 of 14 web calls never connected.
-- **Not run:** tool error (13), slow tool (14, the mock has no slow trigger), interruption (15), silence (18), repeated PNR (20).
+- **Not run:** tool error (13), slow tool (14, the mock has no slow trigger), repeated PNR (20).
 
 ## Links
 [Prompt](../agent/prompt.md) · [Tool JSON](../agent/tools.json) · [Config](../agent/config.json) · [Test cases](../tests/evals.csv) · [Test log](../tests/results.md) · [Transcripts](../tests/transcripts/) · [Failures](../tests/failures.md) · [Decisions](decisions.md)
