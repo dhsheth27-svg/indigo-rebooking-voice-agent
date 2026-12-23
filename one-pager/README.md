@@ -8,6 +8,8 @@ Mesa MRS 4 submission, 23 December 2026. Bolna agent `adc6cd75-077d-45a8-aec8-8a
 | [prompt.md](prompt.md) | The agent's system prompt |
 | [tools.json](tools.json) | The 4 API tools; `${MESA_API_KEY}` is a placeholder, no keys |
 | [test-log.md](test-log.md) | Results with execution IDs, plus every test with pass or fail |
+| [eval-set.md](eval-set.md) | The eval set as a readable table: ID, category, record, what the passenger says, expected tools, pass rule, latest result |
+| [eval-set.csv](eval-set.csv) | The same eval set as CSV |
 
 **Demo recording:** https://drive.google.com/file/d/1MOCoOA0voRcka0Lidopyi1jojXNuvH6l/view
 
