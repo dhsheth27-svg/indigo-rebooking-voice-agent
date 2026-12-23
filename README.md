@@ -4,7 +4,7 @@ A Bolna voice agent that calls a passenger whose flight is cancelled. It verifie
 
 Mesa School case study, Voice AI final build, 23 December 2026. Mock API and mock data. Not affiliated with or endorsed by IndiGo.
 
-- **Try it:** https://indigo-rebooking-webcall.vercel.app (browser, microphone, no login)
+- **Try it:** Bolna's own web call or "Chat with agent" for this agent ID, from the Bolna dashboard
 - **Bolna agent ID:** `adc6cd75-077d-45a8-aec8-8ab4a173f21b`
 
 ## Test bookings (mock data)
@@ -25,7 +25,6 @@ Mesa School case study, Voice AI final build, 23 December 2026. Mock API and moc
 | [agent/config.json](agent/config.json) | Models, voice, call settings, fallbacks, extractions |
 | [agent/agent-id.txt](agent/agent-id.txt) | The one Bolna agent this repo deploys to |
 | [scripts/deploy.mjs](scripts/deploy.mjs) | Builds the agent from `agent/`, backs up the live one, pushes it, reads it back and checks it |
-| [webcall/](webcall/) | Public web call page and the Vercel function that mints Bolna sessions |
 | [tests/evals.csv](tests/evals.csv) | 20 test cases: the brief's 14 plus 6 more |
 | [tests/results.md](tests/results.md) | Pass or fail per run, with evidence |
 | [tests/failures.md](tests/failures.md) | What broke and how it was fixed |
@@ -34,7 +33,7 @@ Mesa School case study, Voice AI final build, 23 December 2026. Mock API and moc
 
 ## How it works
 
-Visitor's browser → Vercel function (mints a Bolna web call session; the Bolna key never reaches the browser) → Bolna agent: Deepgram STT → gpt-4.1-mini → ElevenLabs TTS, each with a fallback → tools call the Mesa airline API. For a person, the agent says it is passing the call to a colleague and ends the call. After the call Bolna extracts `call_outcome`, `pnr`, `new_flight`, `seat` and `refund_id`.
+Caller on Bolna's web call or chat → Bolna agent: Deepgram STT → gpt-4.1-mini → ElevenLabs TTS, each with a fallback → tools call the Mesa airline API. For a person, the agent says it is passing the call to a colleague and ends the call. After the call Bolna extracts `call_outcome`, `pnr`, `new_flight`, `seat` and `refund_id`.
 
 Diagrams: [docs/architecture.md](docs/architecture.md).
 
@@ -78,16 +77,6 @@ Needs Node 18+, a Bolna API key and the Mesa class key.
    node scripts/deploy.mjs
    ```
    The first run creates the agent and writes its ID to `agent/agent-id.txt`. Later runs update that same agent with a full PUT, after saving the live version to `backups/`. The script then fetches the agent and prints OK or FAIL for the prompt, tools, models, fallbacks, call settings and extractions, and confirms no transfer tool is live. Existing extractions are updated in place. `node scripts/deploy.mjs --dry-run` prints the payload with keys masked.
-3. Deploy the call page (from `webcall/`, with the Vercel CLI):
-   ```bash
-   vercel env add BOLNA_API_KEY production
-   ```
-   ```bash
-   vercel env add BOLNA_AGENT_ID production
-   ```
-   ```bash
-   vercel deploy --prod
-   ```
 
 Keys are never written to the repo. `tools.json` holds placeholders that the deploy script fills in at run time.
 
@@ -99,5 +88,4 @@ Test cases are in [tests/evals.csv](tests/evals.csv). Results, with channel, exe
 
 - The mock API keeps no state: rebooking and refunding the same PNR both succeed. The "never both" rule is enforced by the prompt only.
 - The handover is spoken only: the call ends and no colleague actually joins. A real rollout would need a queue or callback behind it.
-- The page's rate limit lives in memory and resets when Vercel starts a new instance.
 - There is no slow-response trigger in the mock API, so the slow-tool case cannot be forced.

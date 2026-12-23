@@ -14,8 +14,6 @@ Each entry: choice · reason · trade-off.
 - **Call length 300 s** · CLAUDE.md asks for a 5-minute limit on the public page · long calls with many changes of mind may be cut.
 - **Extractions as Bolna dispositions** · Bolna docs say legacy extraction was removed and dispositions power extractions · existing dispositions are not updated by the deploy script.
 - **API keeps no state** · rebook and refund on the same PNR both succeed · the "never both" rule rests on the prompt alone.
-- **Web call via a Vercel function that mints a Bolna session** · keeps the Bolna key on the server; no Bolna login for visitors · Bolna calls the Web Call SDK a beta; it works on this account today.
-- **Rate limit in memory: 3 starts per IP per 10 minutes, 30 per hour overall** · stops casual abuse of our credit with no extra service · resets on a Vercel cold start.
 - **5-minute cap twice: agent `call_terminate` 300 s and a page timer** · CLAUDE.md asks for 5 minutes · a long legitimate call is cut at 5 minutes.
 - **README links the prompt and tool JSON instead of copying them** · one source of truth; copies would drift after each prompt fix · the reader clicks once more.
 - **Mermaid diagrams in `docs/architecture.md`** · GitHub draws them, no image files to keep in sync · they show the design, not live config; `agent/config.json` is the truth.
@@ -39,3 +37,5 @@ Each entry: choice · reason · trade-off.
 - **"Hard rules" section near the top of both prompts, each with one example exchange** · three live rules were ignored in chat; models follow a short, early rule with a worked example more reliably than a long rule list · if one more retest fails, it becomes a known limit, not more tuning.
 - **Flight numbers written "6 E 4 5 3" in both prompts** · one ID rule for every language · English speech is unchanged, the same "six E, four five three".
 - **Hindi prompt uses gender-neutral forms for the passenger** · run 5 called a male passenger "चाहेंगी" · none.
+
+- **No self-hosted call page; graders use Bolna's own web call** · the Mesa team confirmed on 23 December that it is not needed; deleting the hosted project also removed the Bolna key stored there, and `webcall/` is gone · no public link of our own, so testers need access to Bolna's dashboard.

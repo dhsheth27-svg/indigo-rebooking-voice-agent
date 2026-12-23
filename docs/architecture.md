@@ -4,13 +4,7 @@
 
 ```mermaid
 flowchart LR
-  subgraph Browser["Visitor's browser"]
-    Page["webcall/index.html<br/>Start / End call, live transcript,<br/>5-minute timer"]
-  end
-
-  subgraph Vercel["Vercel (indigo-rebooking-webcall)"]
-    Mint["api/bolna-session.js<br/>rate limit: 3 per IP / 10 min,<br/>30 per hour"]
-  end
+  Caller["Caller on Bolna web call or chat<br/>(Bolna dashboard)"]
 
   subgraph Bolna["Bolna agent adc6cd75…"]
     STT["STT: Deepgram nova-3 (en)<br/>fallback: Sarvam saaras:v3"]
@@ -22,11 +16,9 @@ flowchart LR
 
   Mesa["Mesa mock airline API<br/>/v1/airline/bookings · alternatives<br/>rebook · refund"]
 
-  Page -- "POST, no key" --> Mint
-  Mint -- "POST /web-call/session<br/>Bolna key stays here" --> Bolna
-  Page <-. "audio (web call SDK)" .-> STT
+  Caller -. "audio or text" .-> STT
   STT --> LLM --> TTS
-  TTS -. audio .-> Page
+  TTS -. audio .-> Caller
   LLM -- "function calls" --> Tools
   Tools -- "HTTPS + Bearer MESA key" --> Mesa
   LLM -- "handover line, then hang up" --> End["Call ends"]
