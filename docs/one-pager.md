@@ -50,7 +50,7 @@ She hands over to a colleague when asked, after two failed checks, or when a cal
 - **Mishearing B and P:** speech-to-text heard "S B" as "S P" once, and the caller said yes to the read-back. The 404 caught it. The read-back now says "B as in Bombay"; not yet re-tested.
 - **"Never both" is enforced by the prompt only.** The mock API keeps no state.
 - **The handover is spoken only.** No colleague joins. English only. 3 of 14 web calls never connected.
-- **Not run:** tool error (13), slow tool (14, the mock has no slow trigger), repeated PNR (20).
+- **Tool error (13) passes** on a test copy with a wrong token: the failure line and a colleague offer. **Not run:** slow tool (14) and repeated PNR (20).
 
 ## Links
 [Prompt](../agent/prompt.md) · [Tool JSON](../agent/tools.json) · [Config](../agent/config.json) · [Test cases](../tests/evals.csv) · [Test log](../tests/results.md) · [Transcripts](../tests/transcripts/) · [Failures](../tests/failures.md) · [Decisions](decisions.md)

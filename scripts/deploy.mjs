@@ -21,8 +21,8 @@ const tools = JSON.parse(read('agent/tools.json')).tools;
 // --copy=bad-token | slow-alt: create a separate test agent with one broken tool; the live agent is untouched.
 const copy = (process.argv.find((a) => a.startsWith('--copy=')) || '').slice(7);
 if (copy === 'bad-token') tools.find((x) => x.name === 'get_booking').value.api_token = 'Bearer wrong-token-test';
-// httpbin waits 12 s before replying; no Mesa key is sent to it.
-if (copy === 'slow-alt') Object.assign(tools.find((x) => x.name === 'get_alternative_flights').value, { url: 'https://httpbin.org/delay/12', api_token: 'Bearer none' });
+// httpbin waits 10 s (its maximum) before replying; no Mesa key is sent to it.
+if (copy === 'slow-alt') Object.assign(tools.find((x) => x.name === 'get_alternative_flights').value, { url: 'https://httpbin.org/delay/10', api_token: 'Bearer none' });
 if (copy && !['bad-token', 'slow-alt'].includes(copy)) throw new Error(`unknown --copy=${copy}`);
 if (copy) { agentId = ''; cfg.agent_name += ` · TEST COPY ${copy}`; }
 const fill = (s) => s.replaceAll('${MESA_API_KEY}', env.MESA_API_KEY);
