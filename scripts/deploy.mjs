@@ -116,6 +116,7 @@ const checks = {
   'filler lines': tools.every((x) => (tc.api_tools?.tools || []).some((y) => y.name === x.name && JSON.stringify(y.pre_call_message) === JSON.stringify(x.pre_call_message))),
   'synth buffer 100': tc.synthesizer?.buffer_size === 100,
   'English only, no Hindi live': !tc.multilingual_config?.enabled && !JSON.stringify(t).includes('sarvam') && !JSON.stringify(t).includes('हिंदी'),
+  'no real flight, seat, time, amount, PNR or refund id in prompt or tool text': ((txt) => !/6 ?E ?\d{3}|6 E \d \d \d|\b\d{1,2}[A-F]\b|\b\d \d [A-F]\b|\d{1,2}:\d\d|₹|\d,\d{3}|\b(?!2026\b)\d{4,}|R ?F ?-? ?\d|SB ?\d|S B \d|OPT-\d|(thousand|hundred)[a-z ]*rupees/.test(txt))(livePrompt + JSON.stringify((tc.api_tools?.tools || []).map(({ name, description, parameters, pre_call_message }) => ({ name, description, parameters, pre_call_message })))),
   'no transfer tool live': !JSON.stringify(tc.api_tools || {}).includes('transfer'),
 };
 for (const [k, ok] of Object.entries(checks)) console.log(`${ok ? 'OK  ' : 'FAIL'} ${k}`);

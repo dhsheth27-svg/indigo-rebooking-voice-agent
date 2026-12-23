@@ -46,3 +46,5 @@ Each entry: choice · reason · trade-off.
 - **English speech-to-text fallback is Deepgram nova-2, not Sarvam** · Sarvam left with Hindi; CLAUDE.md asks for one fallback each · same vendor, so a Deepgram-wide outage has no fallback.
 - **Endpointing 500 ms, up from 300** · no PNR was cut off at 300 ms in 4 web calls, but Bolna logs no word timings, so pause length can't be measured; 500 ms is the top of the docs' range for callers who get cut off · every reply starts about 0.2 s later.
 - **Letters A to Z as speech-to-text keywords** · "eight" was heard as "a" once · single-letter keywords may bias other short words toward letters.
+- **Placeholders in every prompt example; the PNR spelling example uses a made-up AB1C2D** · the agent copied seat 2 2 A from an example into an invented booking · examples are less concrete; the spelling example needs real letters, so it uses a PNR that is not in the API.
+- **Deploy scan for booking values in the prompt and tool text** · keeps examples from drifting back · HTTP codes like 404 and the year 2026 are allowed.
