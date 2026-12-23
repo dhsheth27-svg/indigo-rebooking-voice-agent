@@ -3,42 +3,53 @@
 Mesa School MRS 4 case study, 23 December 2026. Mock API and mock data. Not affiliated with IndiGo. Bolna agent `adc6cd75-077d-45a8-aec8-8ab4a173f21b`.
 
 ## What it does
-Riya, an AI voice agent, calls a passenger whose flight is cancelled. She verifies the PNR and last name, explains the cancellation, offers up to 3 flights with free seats, then rebooks one after a clear yes, or refunds if all are declined. Never both. She hands over to a colleague when asked, or after two failed checks. Stack: Deepgram nova-3 → gpt-4.1-mini → ElevenLabs. Each has a fallback, and 4 API tools are called.
+Riya, an AI voice agent, calls a passenger whose flight is cancelled. She takes the PNR and last name, reads them back, and looks up the booking only after a yes. She explains the cancellation and offers up to 3 flights with free seats. She rebooks one after a clear yes, or refunds if every option is declined. Never both.
+She hands over to a colleague when asked, after two failed checks, or when a caller pushes back. English only. Stack: Deepgram nova-3 → gpt-4.1-mini → ElevenLabs, with a fallback for each, plus 4 API tools.
 
-## Latency (measured)
-- **Web calls, 2 connected (112 s average), 16 turns:** LLM until first spoken chunk median 1.0 s, worst 1.37 s; Mesa API median 0.54 s, worst 0.60 s; voice first audio median 135 ms, worst 435 ms; endpointing 300 ms (setting). Voice buffer cut from 200 to 100 characters after these calls, not yet re-measured.
-- **Chat, the hops Bolna reports** (191 turns, 33 sessions):
-  - LLM time to first token: median 432 ms, worst 812 ms.
-  - LLM full reply: median 831 ms, worst 2,460 ms.
-  - Mesa API tool round trip (74 calls): median 437 ms, worst 614 ms.
-  - These leave out speech-to-text, voice and network time, so a voice turn will be slower.
+## Latency (measured, Bolna web calls)
+11 connected web calls, 57 caller turns, 28 tool turns. Source: Bolna execution logs. [Details](../tests/results.md).
+
+| | Median | Worst |
+|---|---|---|
+| Caller's last word transcribed → agent audio starts | 0.90 s | 1.74 s |
+| Tool sent → agent audio after the result | 1.58 s | 2.35 s |
+| Hop: Mesa API | 0.54 s | 0.65 s |
+| Hop: LLM until the first spoken chunk | 0.89 s | 1.52 s |
+| Hop: voice, first audio | 0.13 s | 0.51 s |
+
+- Add endpointing on top of the first row: 500 ms since 12:18, 300 ms before.
+- The 7 calls on the 12:20 settings: caller turns median 0.90 s, worst 1.62 s; tool turns median 1.53 s, worst 1.77 s.
+- Browser and network playback time is not in these numbers.
 
 ## Cost (Bolna's actual charges)
-- **Chat:** 33 sessions cost 15.65 Bolna credits in all. That is 0.47 per session on average, 0.44 median and 1.16 at most. All of it is LLM. The wallet fell from 500 to 484.35, the same 15.65.
-  - The wallet started at 500, about 5 US dollars, so 1 credit is about 1 US cent (estimate from the wallet).
-- **Per resolved chat:** 17 sessions ended in a successful rebook or refund. All chat spend divided by those 17 is 0.92 credits per resolved session.
-- **Voice web call: 11.0 credits each** (2 calls; platform 4.0, voice 6.47, speech-to-text 1.75, LLM 0.93), about 11 US cents (estimate from the wallet). Both ended in a rebook, so 11.0 per resolved call.
-- **Against a human:** cost of one human call is *[to add, with source; the brief asks for it as your research]*. No figure is used until it has a source.
+- **Per call:** 11.25 Bolna credits on average, about **$0.11** (Bolna). That is the mean over 11 connected web calls, 123.75 credits in all.
+  - Split of one call: platform 4.0, voice 6.47, speech-to-text 1.75, LLM 0.93.
+- **Per resolved call:** 7 of the 11 ended in a done rebook or refund, so **17.68 credits, about $0.18**.
+- **Call length:** 107 s average, 155 s longest.
+- **Against a human:** cost of one human call is *[to add, with source; the brief asks for it as your research]*.
 
 ## Test results
-**Chat: 26 of 26 English tests run pass. 5 not run. Hindi tests 32 to 35 removed.** **Web calls: 4 connected, 1 pass (test 1, 865917c3), 3 fail** (false Hindi switches, a refused spelled PNR, an invented booking). Fixes are deployed but not yet re-tested by voice. Evidence for each test: execution ID, tools with arguments, and transcript in [tests/results.md](../tests/results.md) and [tests/transcripts/](../tests/transcripts/).
+**Chat: 26 of 26 English tests pass. Web call: 9 of 11 pass.** 5 not run. Hindi tests 32 to 35 removed.
+- Every test has its execution ID, its tool calls with arguments, and its transcript: [test log](../tests/results.md), [transcripts](../tests/transcripts/).
+- No booking or refund ever ran on a web call without a clear yes.
 
-**8 failures found and fixed:**
-1. Test 3, verify fails twice: the agent said "I can't connect you". Fixed with a spoken handover line, then the call ends.
-2. Test 11, insists on a human: same fault, same fix.
-3. Test 8, "the morning one": the agent picked one of two morning flights. Now it names both and asks which.
-4. Test 19, refund asked first: the agent pushed flights twice. Now it asks "Or would you prefer the full refund?"
-5. Test 30, refund then "book the 5:45 PM": both writes ran on one call. Fixed: the booking is final after the first write, in the prompt and the tool descriptions.
-6. Test 31, "Wait, option 3!" after a rebook: a second rebook ran. Fixed the same way, plus a Hard rule with an example reply.
-7. Test 24, a caller with no PNR fishing for details: no colleague offer. Fixed with a Hard rule ending on the colleague offer.
-8. Test 32, Hindi: the seat came out as "चौदह C" and the PNR as "SB7K2P". Fixed with a Hard rule: IDs are said one character at a time (Hindi later removed).
+**Failures found and fixed:**
+1. Failed verification (test 3) and "get me a person" (test 11): the agent said "I can't connect you". Fixed with the handover line.
+2. "The morning one" when two flights are in the morning (test 8): it picked one. Now it names both.
+3. Asked for a refund first (test 19): it pushed flights twice. Now it ends with "Or would you prefer the full refund?"
+4. Refund then rebook (test 30), and a second rebook after a yes (test 31): both writes ran. Fixed: the booking is final after the first write.
+5. No PNR, fishing for details (test 24): it never offered a colleague. Now it does on the second try.
+6. Web: false switches to Hindi on English callers. Hindi removed.
+7. Web: it refused "s b eight m four q" and sent a misheard PNR. Fixed with a read-back before the lookup, spoken words turned into a PNR, and A to Z as keywords.
+8. Web: it claimed a booking with no tool call, copying an example seat. Examples now use placeholders, and it may claim a booking only after the tool succeeds.
+9. Web: it said "Goodbye" instead of the handover line. Now a Hard rule.
 
 ## Known limits
-- **English only.** Hindi was built and passed in chat, but on voice calls it switched English callers to Hindi and garbled PNRs, so it was removed.
-- **Spelled PNRs on voice:** one web call failed on "s b eight m four q"; the read-back and spelling fixes are not yet re-tested by voice.
-- **"Never both" is enforced by the prompt only.** The mock API keeps no state. Two early chats made two writes before the fix.
-- **The handover is spoken only.** The call ends and no colleague joins.
+- **Test 29 handover (a88d466d):** "get me a person" was heard as "get me a bullshit", and the agent repeated itself. The fix (person keywords, hand over after two push-backs, no repeated reply) is live but not re-run.
+- **Mishearing B and P:** speech-to-text heard "S B" as "S P" once, and the caller said yes to the read-back. The 404 caught it. The read-back now says "B as in Bombay"; not yet re-tested.
+- **"Never both" is enforced by the prompt only.** The mock API keeps no state.
+- **The handover is spoken only.** No colleague joins. English only. 3 of 14 web calls never connected.
 - **Not run:** tool error (13), slow tool (14, the mock has no slow trigger), interruption (15), silence (18), repeated PNR (20).
 
 ## Links
-[Prompt (English)](../agent/prompt.md) · [Tool JSON](../agent/tools.json) · [Config](../agent/config.json) · [Test cases](../tests/evals.csv) · [Test log](../tests/results.md) · [Transcripts](../tests/transcripts/) · [Failures](../tests/failures.md) · [Decisions](decisions.md)
+[Prompt](../agent/prompt.md) · [Tool JSON](../agent/tools.json) · [Config](../agent/config.json) · [Test cases](../tests/evals.csv) · [Test log](../tests/results.md) · [Transcripts](../tests/transcripts/) · [Failures](../tests/failures.md) · [Decisions](decisions.md)

@@ -27,7 +27,7 @@
     "encoding": "linear16",
     "sampling_rate": 16000,
     "endpointing": 500,
-    "keywords": "IndiGo, PNR, SB7K2P, SB8M4Q, SB3D6W, Sharma, Gupta, Das, Kumar, Delhi, Bengaluru, Mumbai, Hyderabad, Kolkata, refund, rebook, A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z",
+    "keywords": "IndiGo, PNR, SB7K2P, SB8M4Q, SB3D6W, Sharma, Gupta, Das, Kumar, Delhi, Bengaluru, Mumbai, Hyderabad, Kolkata, refund, rebook, person, human, agent, colleague, manager, supervisor, representative, A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z",
     "fallbacks": [
       {
         "provider": "deepgram",

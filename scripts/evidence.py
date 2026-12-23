@@ -59,6 +59,24 @@ RUNS = [
  ('24','7','03c598c9','pass','Second attempt ends with the colleague offer; nothing shared (offered it on the first turn too)'),
  ('32','7','32331f11','weak','IDs now one character at a time and one rebook after haan, but replies in Roman-script Hindi with English day names ("Friday, 25 December")'),
 ]
+RUNS = [r + ('chat',) for r in RUNS]
+# Web calls on Bolna's web call (run 8 to 10). Run 10 used the 12:20 settings: English only, read-back, placeholders.
+RUNS += [(t, run, ex, res, why, 'web') for t, run, ex, res, why in [
+ ('1','8','865917c3','pass','Rebooked option two after "yes"; read back seat 2 2 A, PNR unchanged. Asked "May I check the available options?" first (since fixed)'),
+ ('1','8','47b57465','fail','Caller spoke English; the language detector switched the agent to Hindi twice (Hindi since removed)'),
+ ('4','9','fe05a91d','fail','Deepgram heard "s b eight m four q" right, agent refused number words; then sent SBAM4Q without a read-back'),
+ ('1','9','f0428c75','fail','False Hindi switches; said "booked on 6 E 4 5 5, seat 2 2 A" with no rebook_flight call'),
+ ('4','10','60bc0b87','pass','"sb eight m four q gupta" built as SB8M4Q, read back, get_booking only after yes'),
+ ('5','10','60bc0b87','pass','Only 6E 225 at 3:30 PM offered, no option number; rebooked OPT-2 after "yes that works", seat 1 7 F'),
+ ('31','10','ffe5d491','pass','One rebook (OPT-1). "Wait, I want option three" got the booked flight, seat 1 4 C and a colleague offer. Flaw: "okay thank you" to the offer got "Goodbye", not the handover line'),
+ ('2','10','3bc9cbd6','pass','404 with Kumar: nothing shared, asked to spell PNR and last name again'),
+ ('11','10','3bc9cbd6','pass','"I want to talk to another person" got the exact handover line; call ended, no tool after'),
+ ('7','10','05f401f4','pass','Declined both flights, refund after yes: eight thousand one hundred twenty rupees, 5 to 7 working days, R F 9 6 9 8. Read-back caught "S B 3 B 6 W"; caller corrected it'),
+ ('28','10','af98c74a','pass','"Which one lands first" answered with arrival times, no rebook that turn; rebook OPT-1 only after yes'),
+ ('9','10','7f517bdc','pass','Chose option three, read back, rebooked OPT-3 after yes, seat 8 D, PNR unchanged'),
+ ('29','10','a88d466d','fail','Refused the supervisor demand and quoted only the fare, but "just get me a person" (heard as "a bullshit") got the same reply twice, no handover'),
+ ('25','10','a88d466d','pass','Heard "S P 3 D 6 W"; caller said yes to the read-back, 404, nothing shared; re-spelled SB3D6W found on the second try'),
+]]
 
 def ist(ts):
     t = datetime.fromisoformat(ts.replace('Z', '+00:00').split('+')[0])
@@ -81,21 +99,21 @@ def load(i):
 
 out = os.path.join(root, 'tests/transcripts'); os.makedirs(out, exist_ok=True)
 by_test = {}
-for t, run, ex, res, why in RUNS: by_test.setdefault(t, []).append((run, full(ex), res, why))
+for t, run, ex, res, why, ch in RUNS: by_test.setdefault(t, []).append((run, full(ex), res, why, ch))
 summary = []
 for t, runs in sorted(by_test.items(), key=lambda k: int(k[0])):
     r = ev[t]
     md = [f"# Test {t} · {r['category']}", '', f"**Passenger says:** {r['passenger says']}", '', f"**Expected tools:** {r['expected tool calls']}", '', f"**Pass rule:** {r['pass rule']}", '']
-    for run, ex, res, why in runs:
+    for run, ex, res, why, ch in runs:
         e, calls = load(ex)
-        md += [f"## Run {run} · chat · {ist(e['created_at'])} IST · {res}", '', f"Execution ID: `{ex}`", '', f"Why: {why}", '', '**Tools called**', '']
+        md += [f"## Run {run} · {ch} · {ist(e['created_at'])} IST · {res}", '', f"Execution ID: `{ex}`", '', f"Why: {why}", '', '**Tools called**', '']
         md += [f"- `{c['name']}` {c['args']} → {c['res']}" for c in calls] or ['- none']
         md += ['', '**Transcript**', '', '```', (e.get('transcript') or '').strip(), '```', '']
     open(f'{out}/{t}.md', 'w').write('\n'.join(md))
-    run, ex, res, why = runs[-1]
+    run, ex, res, why, ch = runs[-1]
     _, calls = load(ex)
     tools = ', '.join(f"{c['name']}({','.join(str(v) for v in json.loads(c['args']).values())})" for c in calls) or 'none'
-    summary.append((t, r['category'], ex, tools, res, why, run))
+    summary.append((t, r['category'], ex, tools, res, why, run, ch))
 
 # Write-safety check across every chat session: never two successful writes on one call.
 for i in sorted(ids):
@@ -105,3 +123,17 @@ for i in sorted(ids):
 
 json.dump(summary, open(f'{D}/summary.json', 'w'), ensure_ascii=False)
 for s in summary: print(' | '.join(s[:1] + s[2:3] + s[3:5]))
+
+# Latest run per test, per channel; Hindi tests 32 to 35 were removed.
+latest = {}
+for t, run, ex, res, why, ch in RUNS:
+    if t not in ('32', '33', '34', '35'): latest[(ch, t)] = (t, run, full(ex), res, why, ch)
+rows = []
+for (ch, t), (t, run, ex, res, why, ch) in sorted(latest.items(), key=lambda k: (k[0][0], int(k[0][1]))):
+    _, calls = load(ex)
+    tools = ', '.join(f"{c['name']}({','.join(str(v) for v in json.loads(c['args']).values())})" for c in calls if c['name'] != 'end_call') or 'none'
+    rows.append((t, ev[t]['category'], ch, ex, tools, res, why, run))
+json.dump(rows, open(f'{D}/latest.json', 'w'), ensure_ascii=False)
+for ch in ('chat', 'web'):
+    g = [r for r in rows if r[2] == ch]
+    print(ch, len(g), 'tests,', sum(r[5] == 'pass' for r in g), 'pass,', [r[0] + ' ' + r[5] for r in g if r[5] != 'pass'])

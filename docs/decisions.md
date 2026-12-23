@@ -48,3 +48,6 @@ Each entry: choice · reason · trade-off.
 - **Letters A to Z as speech-to-text keywords** · "eight" was heard as "a" once · single-letter keywords may bias other short words toward letters.
 - **Placeholders in every prompt example; the PNR spelling example uses a made-up AB1C2D** · the agent copied seat 2 2 A from an example into an invented booking · examples are less concrete; the spelling example needs real letters, so it uses a PNR that is not in the API.
 - **Deploy scan for booking values in the prompt and tool text** · keeps examples from drifting back · HTTP codes like 404 and the year 2026 are allowed.
+- **Read-back words: B Bombay, P Pune, D Delhi, E Echo, T Tango, V Victor** · these letters sound alike on a call; city names fit an Indian airline · a longer read-back.
+- **Hand over on two push-backs or an angry repeating caller, not only on a clear request** · speech-to-text can garble "a person" · some callers are passed on sooner than needed.
+- **Grade web and chat separately, latest run per test** · a voice failure must not hide behind a chat pass · test 1's latest web run is a fail from before the Hindi removal.
