@@ -18,3 +18,7 @@ Each entry: choice · reason · trade-off.
 - **Web call via a Vercel function that mints a Bolna session** · keeps the Bolna key on the server; no Bolna login for visitors · Bolna calls the Web Call SDK a beta; it works on this account today.
 - **Rate limit in memory: 3 starts per IP per 10 minutes, 30 per hour overall** · stops casual abuse of our credit with no extra service · resets on a Vercel cold start.
 - **5-minute cap twice: agent `call_terminate` 300 s and a page timer** · CLAUDE.md asks for 5 minutes · a long legitimate call is cut at 5 minutes.
+- **Deploy script checks the transfer number by comparing, not printing** · the number is private and must never reach the repo or logs · a mismatch shows only as FAIL, with no detail.
+- **README links the prompt and tool JSON instead of copying them** · one source of truth; copies would drift after each prompt fix · the reader clicks once more.
+- **Mermaid diagrams in `docs/architecture.md`** · GitHub draws them, no image files to keep in sync · they show the design, not live config; `agent/config.json` is the truth.
+- **`tests/results.md` starts empty** · a case is only "pass" with channel, execution ID and a reason · the log looks thin until tests are run.
