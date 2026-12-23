@@ -7,7 +7,7 @@ Each entry: choice · reason · trade-off.
 - **Full PUT on every deploy, with a backup first** · Bolna's PATCH cannot change tools, LLM or task settings · a bad deploy replaces everything, so `backups/` keeps each previous version.
 - **Tools as `tools` + `tools_params`** · the v2 agent API keeps call details apart from the function definitions · the repo's `tools.json` stays in the brief's paste format; the deploy script splits it.
 - **No `X-Mesa-Soft-Errors` header yet** · CLAUDE.md adds it only if Bolna hides error bodies from the LLM · must be checked in chat with Kumar (404) before relying on it.
-- **Transfer tool left out** · `TRANSFER_NUMBER` is empty and Bolna needs a destination · the agent says it will connect a colleague but cannot; add the number and redeploy.
+- **Transfer Call as a separate tool, `transfer_to_colleague`, named in the prompt** · one clear destination; the number comes from `.env` at deploy time · Bolna's docs only describe transfer on phone calls, so it may do nothing on a web call.
 - **STT language `en`, not `en-IN`** · Bolna rejects `en-IN` for nova-3 · Indian names and PNRs rely on the keywords list.
 - **Voice: ElevenLabs "Nainsi - Conversational" (Indian female)** · Indian English accent, turbo model for speed · not yet heard on a call.
 - **Fallbacks: LLM gpt-4o-mini, STT Sarvam saaras:v3, TTS Polly Kajal (en-IN neural)** · one each as CLAUDE.md asks, from voices this account lists · LLM fallback is the same provider (OpenAI), so it covers a model outage, not an OpenAI outage.

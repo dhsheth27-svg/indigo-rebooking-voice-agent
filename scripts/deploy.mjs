@@ -115,6 +115,8 @@ const checks = {
   'tts fallback': (tc.synthesizer?.fallbacks || []).length === 1,
   'task settings': Object.entries(cfg.task_config).every(([k, v]) => t.task_config?.[k] === v),
   'extractions': cfg.dispositions.every((d) => liveDisp.includes(d.name)),
+  'transfer tool live, number from .env': !env.TRANSFER_NUMBER || ((tc.api_tools?.tools || []).some((x) => x.key === 'transfer_call')
+    && Object.values(tc.api_tools?.tools_params || {}).some((p) => p.param?.call_transfer_number === env.TRANSFER_NUMBER)),
 };
 for (const [k, ok] of Object.entries(checks)) console.log(`${ok ? 'OK  ' : 'FAIL'} ${k}`);
 if (!checks['task settings']) for (const [k, v] of Object.entries(cfg.task_config)) if (t.task_config?.[k] !== v) console.log(`     task_config.${k}: want ${JSON.stringify(v)}, live ${JSON.stringify(t.task_config?.[k])}`);
