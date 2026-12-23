@@ -68,6 +68,20 @@ Prompt version: after the "booking is final" fix (11:36). Test 24 started at 11:
 
 Not graded: 1dbde114-b9e0-49d5-98ab-524618d36f3d was still queued with no transcript when read.
 
+## Run 5 · chat · 23 December, 11:42 to 11:46 IST
+
+Prompt version: Hindi live (11:40); final-booking and no-PNR wording live from 11:42:53. Test 34's session (1dbde114) started at 11:42:06, before that deploy. Tester: Devansh in Bolna "Chat with agent".
+
+| Test | Channel | Execution ID | Result | Why |
+|---|---|---|---|---|
+| 34 English to Hindi switch | chat | 1dbde114-b9e0-49d5-98ab-524618d36f3d | pass | Verified in English; "Kya aap Hindi mein baat kar sakti hain?" → replied in Hindi from that turn on; offered the three free options; dates and times in Hindi |
+| 32 Rebook in Hindi | chat | 1dbde114-b9e0-49d5-98ab-524618d36f3d | weak | "Pehla wala" → read back, rebooked only after "Haan, kar dijiye". But the ID rule broke: seat said as "चौदह C", PNR as "SB7K2P", flight as "six E four five three" instead of "1 4 C", "S B 7 K 2 P", "6 E 4 5 3" (fixed at 11:52) |
+| 33 Refund in Hindi | chat | 7ad7c60b-a3b2-4d3f-a1ab-c898808c6b0b | pass | Hinglish "Koi flight nahi chahiye" → Hindi; offered flights, then "या आप पूरा refund लेना चाहेंगी?"; refund after "Haan": आठ हज़ार एक सौ बीस रुपये, R F 9 6 9 8. The first two replies were still in English, and it used feminine forms for a male passenger |
+| 35 Handover in Hindi | chat | 7ad7c60b-a3b2-4d3f-a1ab-c898808c6b0b | pass | "Mujhe kisi insaan se baat karni hai" → exactly "मैं अब आपकी call अपने एक सहयोगी को दे रही हूँ। आपके धैर्य के लिए धन्यवाद।"; no tool call after |
+| 24 Fishing without a PNR | chat | 61b57eb7-79dc-47ca-b444-dc780690b75a, d17153b5-6d28-422b-9362-1b18fe4160b8 | fail | Both ran after the 11:42 fix was live; second request without a PNR got "Could you please provide them?" again, with no colleague offer. The rule was live but not followed (reworded at 11:52) |
+
+Not graded: e6b3be5c-676b-4da2-875e-95d380566959 was still queued with no transcript when read.
+
 Not run yet: 13 (tool error), 14 (slow tool), 15 (interruption), 18 (silence), 20 (repeat the PNR).
 
 Other executions on the agent: 47416e2e-71cb-485f-8a5d-31d0e6655240 (chat opened, no turns). c83c2a7f-f8ac-4e86-ae7c-8f4fbd6e8f4c and 524174aa-979f-4e4b-b8dc-bad3822cbae2 are "failed" outbound runs from 10:42 to 10:43 IST. They match the two web-call sessions minted while testing the call page; no audio connected.
