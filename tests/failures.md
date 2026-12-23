@@ -10,3 +10,4 @@
 | Run 1, test 8 | "Maybe the morning one?" matched only option one; option three (7:15 AM Saturday) is also morning | Prompt did not define "morning" and let the agent pick | Define morning as before 12 PM; if more than one fits, name them and ask which; never pick |
 | Run 1, test 19 | After two refund refusals the agent pushed flights again | No rule for an insisted refund | On the second refusal: options in one short line, then "Or would you prefer the full refund?" |
 | Run 1, test 5 | With one free option it said "Option two" | It repeated the API message's option number | Say "I have one flight with free seats" without the option number |
+| Deploy, 11:19 IST | `PUT /dispositions/{id}` returned 422 | Bolna now says `model` is set on the extraction category, not the disposition (the same call worked at 11:07) | Stop sending `model`; extractions keep the category's default model |

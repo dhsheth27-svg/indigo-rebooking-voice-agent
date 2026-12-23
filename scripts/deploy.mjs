@@ -84,7 +84,7 @@ if (agentId) {
 const listed = await bolna('GET', `/dispositions/?agent_id=${agentId}`);
 const existing = new Map((listed.agent_dispositions || []).map((d) => [d.name, d.id]));
 for (const d of cfg.dispositions) {
-  const body = { ...d, model: 'gpt-4.1-mini', agent_id: agentId };
+  const body = { ...d, agent_id: agentId }; // model lives on the extraction category, not here
   if (existing.has(d.name)) await bolna('PUT', `/dispositions/${existing.get(d.name)}`, body);
   else await bolna('POST', '/dispositions/', body);
   console.log(`${existing.has(d.name) ? 'Updated' : 'Created'} extraction ${d.name}`);
