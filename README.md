@@ -21,7 +21,7 @@ Mesa School case study, Voice AI final build, 23 December 2026. Mock API and moc
 | Path | What it is |
 |---|---|
 | [agent/prompt.md](agent/prompt.md) | The voice prompt (system prompt) |
-| [agent/tools.json](agent/tools.json) | The 4 API tools and Transfer Call, with `${MESA_API_KEY}` and `${TRANSFER_NUMBER}` placeholders |
+| [agent/tools.json](agent/tools.json) | The 4 API tools, with a `${MESA_API_KEY}` placeholder |
 | [agent/config.json](agent/config.json) | Models, voice, call settings, fallbacks, extractions |
 | [agent/agent-id.txt](agent/agent-id.txt) | The one Bolna agent this repo deploys to |
 | [scripts/deploy.mjs](scripts/deploy.mjs) | Builds the agent from `agent/`, backs up the live one, pushes it, reads it back and checks it |
@@ -34,7 +34,7 @@ Mesa School case study, Voice AI final build, 23 December 2026. Mock API and moc
 
 ## How it works
 
-Visitor's browser → Vercel function (mints a Bolna web call session; the Bolna key never reaches the browser) → Bolna agent: Deepgram STT → gpt-4.1-mini → ElevenLabs TTS, each with a fallback → tools call the Mesa airline API, or transfer to a human desk. After the call Bolna extracts `call_outcome`, `pnr`, `new_flight`, `seat` and `refund_id`.
+Visitor's browser → Vercel function (mints a Bolna web call session; the Bolna key never reaches the browser) → Bolna agent: Deepgram STT → gpt-4.1-mini → ElevenLabs TTS, each with a fallback → tools call the Mesa airline API. For a person, the agent says it is passing the call to a colleague and ends the call. After the call Bolna extracts `call_outcome`, `pnr`, `new_flight`, `seat` and `refund_id`.
 
 Diagrams: [docs/architecture.md](docs/architecture.md).
 
@@ -46,9 +46,10 @@ Diagrams: [docs/architecture.md](docs/architecture.md).
 | `get_alternative_flights` | `GET /v1/airline/alternatives?pnr` | After the booking shows cancelled |
 | `rebook_flight` | `POST /v1/airline/rebook {pnr, option_id}` | Only after one option is read back and the caller says a clear yes |
 | `refund_booking` | `POST /v1/airline/refund {pnr}` | Only after every option is declined and a clear yes to a refund |
-| `transfer_to_colleague` | Bolna Transfer Call | Caller asks for a person, verification fails twice, or a tool fails and the caller agrees |
 
 Full JSON: [agent/tools.json](agent/tools.json).
+
+**Handover to a person:** there is no Transfer Call tool and no phone number. When the caller asks for a person, verification fails twice, or the caller accepts a colleague after a failure, the agent says "I'm passing your call to a colleague now. Thank you for your patience." and the call ends. It is logged as `call_outcome` = `transferred`, or `verify_failed` after two failed checks.
 
 ### Key settings
 
@@ -61,23 +62,22 @@ Full JSON: [agent/tools.json](agent/tools.json).
 | "Are you still there?" | after 8 s |
 | Hang up on silence | 20 s |
 | Max call length | 300 s |
-| Hangup prompt | On: after the close, after a transfer, or when the caller asks to end |
+| Hangup prompt | On: after the close, after the handover line, or when the caller asks to end |
 
 ## Setup
 
-Needs Node 18+, a Bolna API key, the Mesa class key and, for Transfer Call, a desk number.
+Needs Node 18+, a Bolna API key and the Mesa class key.
 
 1. Create `.env` in the repo root (it is git-ignored):
    ```
    BOLNA_API_KEY=
    MESA_API_KEY=
-   TRANSFER_NUMBER=+91XXXXXXXXXX
    ```
 2. Deploy the agent:
    ```bash
    node scripts/deploy.mjs
    ```
-   The first run creates the agent and writes its ID to `agent/agent-id.txt`. Later runs update that same agent with a full PUT, after saving the live version to `backups/`. The script then fetches the agent and prints OK or FAIL for the prompt, tools, models, fallbacks, call settings, extractions and transfer. If `TRANSFER_NUMBER` is empty, the transfer tool is left out. `node scripts/deploy.mjs --dry-run` prints the payload with keys masked.
+   The first run creates the agent and writes its ID to `agent/agent-id.txt`. Later runs update that same agent with a full PUT, after saving the live version to `backups/`. The script then fetches the agent and prints OK or FAIL for the prompt, tools, models, fallbacks, call settings and extractions, and confirms no transfer tool is live. Existing extractions are updated in place. `node scripts/deploy.mjs --dry-run` prints the payload with keys masked.
 3. Deploy the call page (from `webcall/`, with the Vercel CLI):
    ```bash
    vercel env add BOLNA_API_KEY production
@@ -98,6 +98,6 @@ Test cases are in [tests/evals.csv](tests/evals.csv). Results, with channel, exe
 ## Known limits
 
 - The mock API keeps no state: rebooking and refunding the same PNR both succeed. The "never both" rule is enforced by the prompt only.
-- Bolna's docs describe Transfer Call for phone calls only; on a web call it may not connect.
+- The handover is spoken only: the call ends and no colleague actually joins. A real rollout would need a queue or callback behind it.
 - The page's rate limit lives in memory and resets when Vercel starts a new instance.
 - There is no slow-response trigger in the mock API, so the slow-tool case cannot be forced.

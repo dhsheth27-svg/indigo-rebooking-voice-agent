@@ -21,7 +21,6 @@ flowchart LR
   end
 
   Mesa["Mesa mock airline API<br/>/v1/airline/bookings · alternatives<br/>rebook · refund"]
-  Desk["Human desk<br/>(TRANSFER_NUMBER)"]
 
   Page -- "POST, no key" --> Mint
   Mint -- "POST /web-call/session<br/>Bolna key stays here" --> Bolna
@@ -30,7 +29,7 @@ flowchart LR
   TTS -. audio .-> Page
   LLM -- "function calls" --> Tools
   Tools -- "HTTPS + Bearer MESA key" --> Mesa
-  Tools -- "transfer_to_colleague" --> Desk
+  LLM -- "handover line, then hang up" --> End["Call ends"]
   LLM --> Ext
 ```
 
@@ -42,7 +41,7 @@ flowchart TD
   B --> C{"get_booking"}
   C -- 404 --> D{"First failure?"}
   D -- yes --> B
-  D -- no --> T["transfer_to_colleague"]
+  D -- no --> T["Handover: passing your call to a colleague,<br/>then end the call (no tool call)"]
   C -- "401 / 5xx / timeout" --> F["Failure line, offer colleague"] --> T
   C -- "200, not cancelled" --> Z["Flight unchanged, close"]
   C -- "200, cancelled" --> E["Explain flight, route, date, reason"]

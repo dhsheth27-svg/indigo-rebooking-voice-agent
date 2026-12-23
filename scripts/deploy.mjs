@@ -17,12 +17,8 @@ let agentId = fs.existsSync(idFile) ? fs.readFileSync(idFile, 'utf8').trim() : '
 
 const prompt = read('agent/prompt.md');
 const cfg = JSON.parse(read('agent/config.json'));
-let tools = JSON.parse(read('agent/tools.json')).tools;
-if (!env.TRANSFER_NUMBER) {
-  tools = tools.filter((t) => t.key !== 'transfer_call');
-  console.log('TRANSFER_NUMBER is empty: transfer tool left out.');
-}
-const fill = (s) => s.replaceAll('${MESA_API_KEY}', env.MESA_API_KEY).replaceAll('${TRANSFER_NUMBER}', env.TRANSFER_NUMBER || '');
+const tools = JSON.parse(read('agent/tools.json')).tools;
+const fill = (s) => s.replaceAll('${MESA_API_KEY}', env.MESA_API_KEY);
 const apiTools = {
   tools: tools.map(({ value, ...fn }) => fn),
   tools_params: Object.fromEntries(tools.map((t) => [t.name, JSON.parse(fill(JSON.stringify(t.value)))])),
@@ -84,14 +80,14 @@ if (agentId) {
   console.log(`Created agent ${agentId}`);
 }
 
-// Dispositions (extractions): create the ones missing by name.
-// shortcut: an existing disposition is not updated when config.json changes; delete it in Bolna to recreate.
+// Dispositions (extractions): update the ones that exist (scoped to this agent), create the rest.
 const listed = await bolna('GET', `/dispositions/?agent_id=${agentId}`);
-const existing = new Set((Array.isArray(listed) ? listed : listed.agent_dispositions || []).map((d) => d.name));
+const existing = new Map((listed.agent_dispositions || []).map((d) => [d.name, d.id]));
 for (const d of cfg.dispositions) {
-  if (existing.has(d.name)) continue;
-  await bolna('POST', '/dispositions/', { ...d, model: 'gpt-4.1-mini', agent_id: agentId });
-  console.log(`Created extraction ${d.name}`);
+  const body = { ...d, model: 'gpt-4.1-mini', agent_id: agentId };
+  if (existing.has(d.name)) await bolna('PUT', `/dispositions/${existing.get(d.name)}`, body);
+  else await bolna('POST', '/dispositions/', body);
+  console.log(`${existing.has(d.name) ? 'Updated' : 'Created'} extraction ${d.name}`);
 }
 
 // Read back and check what is live.
@@ -100,7 +96,8 @@ const t = live.tasks?.[0] || live.agent_config?.tasks?.[0] || {};
 const tc = t.tools_config || {};
 const livePrompt = live.agent_prompts?.task_1?.system_prompt ?? '';
 const after = await bolna('GET', `/dispositions/?agent_id=${agentId}`);
-const liveDisp = (Array.isArray(after) ? after : after.agent_dispositions || []).map((d) => d.name);
+const liveDispObjs = after.agent_dispositions || [];
+const liveDisp = liveDispObjs.map((d) => d.name);
 const checks = {
   'prompt matches agent/prompt.md': livePrompt.trim() === prompt.trim(),
   'welcome message': (live.agent_welcome_message ?? live.agent_config?.agent_welcome_message) === cfg.agent_welcome_message,
@@ -114,9 +111,8 @@ const checks = {
   'tts voice': tc.synthesizer?.provider_config?.voice_id === cfg.synthesizer.provider_config.voice_id,
   'tts fallback': (tc.synthesizer?.fallbacks || []).length === 1,
   'task settings': Object.entries(cfg.task_config).every(([k, v]) => t.task_config?.[k] === v),
-  'extractions': cfg.dispositions.every((d) => liveDisp.includes(d.name)),
-  'transfer tool live, number from .env': !env.TRANSFER_NUMBER || ((tc.api_tools?.tools || []).some((x) => x.key === 'transfer_call')
-    && Object.values(tc.api_tools?.tools_params || {}).some((p) => p.param?.call_transfer_number === env.TRANSFER_NUMBER)),
+  'extractions': cfg.dispositions.length === liveDisp.length && cfg.dispositions.every((d) => liveDispObjs.some((x) => x.name === d.name && x.question === d.question)),
+  'no transfer tool live': !JSON.stringify(tc.api_tools || {}).includes('transfer'),
 };
 for (const [k, ok] of Object.entries(checks)) console.log(`${ok ? 'OK  ' : 'FAIL'} ${k}`);
 if (!checks['task settings']) for (const [k, v] of Object.entries(cfg.task_config)) if (t.task_config?.[k] !== v) console.log(`     task_config.${k}: want ${JSON.stringify(v)}, live ${JSON.stringify(t.task_config?.[k])}`);

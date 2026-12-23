@@ -7,15 +7,27 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "pnr": { "type": "string", "description": "6-character PNR, letters and digits, for example SB7K2P. Remove spaces." },
-          "last_name": { "type": "string", "description": "Passenger's last name as the caller says it." }
+          "pnr": {
+            "type": "string",
+            "description": "6-character PNR, letters and digits, for example SB7K2P. Remove spaces."
+          },
+          "last_name": {
+            "type": "string",
+            "description": "Passenger's last name as the caller says it."
+          }
         },
-        "required": ["pnr", "last_name"]
+        "required": [
+          "pnr",
+          "last_name"
+        ]
       },
       "key": "custom_task",
       "value": {
         "method": "GET",
-        "param": { "pnr": "%(pnr)s", "last_name": "%(last_name)s" },
+        "param": {
+          "pnr": "%(pnr)s",
+          "last_name": "%(last_name)s"
+        },
         "url": "https://api-production-ace1b4c4.up.railway.app/v1/airline/bookings",
         "api_token": "Bearer ${MESA_API_KEY}",
         "headers": {}
@@ -28,14 +40,21 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "pnr": { "type": "string", "description": "Same PNR as in get_booking." }
+          "pnr": {
+            "type": "string",
+            "description": "Same PNR as in get_booking."
+          }
         },
-        "required": ["pnr"]
+        "required": [
+          "pnr"
+        ]
       },
       "key": "custom_task",
       "value": {
         "method": "GET",
-        "param": { "pnr": "%(pnr)s" },
+        "param": {
+          "pnr": "%(pnr)s"
+        },
         "url": "https://api-production-ace1b4c4.up.railway.app/v1/airline/alternatives",
         "api_token": "Bearer ${MESA_API_KEY}",
         "headers": {}
@@ -48,18 +67,32 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "pnr": { "type": "string", "description": "Same PNR as in get_booking." },
-          "option_id": { "type": "string", "description": "Option the caller chose, exactly as get_alternative_flights gave it, for example OPT-1." }
+          "pnr": {
+            "type": "string",
+            "description": "Same PNR as in get_booking."
+          },
+          "option_id": {
+            "type": "string",
+            "description": "Option the caller chose, exactly as get_alternative_flights gave it, for example OPT-1."
+          }
         },
-        "required": ["pnr", "option_id"]
+        "required": [
+          "pnr",
+          "option_id"
+        ]
       },
       "key": "custom_task",
       "value": {
         "method": "POST",
-        "param": { "pnr": "%(pnr)s", "option_id": "%(option_id)s" },
+        "param": {
+          "pnr": "%(pnr)s",
+          "option_id": "%(option_id)s"
+        },
         "url": "https://api-production-ace1b4c4.up.railway.app/v1/airline/rebook",
         "api_token": "Bearer ${MESA_API_KEY}",
-        "headers": { "Content-Type": "application/json" }
+        "headers": {
+          "Content-Type": "application/json"
+        }
       }
     },
     {
@@ -69,34 +102,26 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "pnr": { "type": "string", "description": "Same PNR as in get_booking." }
+          "pnr": {
+            "type": "string",
+            "description": "Same PNR as in get_booking."
+          }
         },
-        "required": ["pnr"]
+        "required": [
+          "pnr"
+        ]
       },
       "key": "custom_task",
       "value": {
         "method": "POST",
-        "param": { "pnr": "%(pnr)s" },
+        "param": {
+          "pnr": "%(pnr)s"
+        },
         "url": "https://api-production-ace1b4c4.up.railway.app/v1/airline/refund",
         "api_token": "Bearer ${MESA_API_KEY}",
-        "headers": { "Content-Type": "application/json" }
-      }
-    },
-    {
-      "key": "transfer_call",
-      "name": "transfer_to_colleague",
-      "description": "Transfer to a human colleague when the caller asks for a person, when verification has failed twice, or when a tool failed and the caller agrees to be connected. After this, make no more tool calls.",
-      "pre_call_message": "I am connecting you to a colleague now. Please stay on the line.",
-      "parameters": {
-        "type": "object",
-        "properties": { "call_sid": { "type": "string", "description": "Unique call id" } },
-        "required": ["call_sid"]
-      },
-      "value": {
-        "url": null,
-        "method": "POST",
-        "headers": {},
-        "param": { "call_sid": "%(call_sid)s", "call_transfer_number": "${TRANSFER_NUMBER}" }
+        "headers": {
+          "Content-Type": "application/json"
+        }
       }
     }
   ]

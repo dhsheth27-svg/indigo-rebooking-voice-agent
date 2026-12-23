@@ -11,7 +11,12 @@
       "temperature": 0.2,
       "max_tokens": 300,
       "request_json": false,
-      "fallbacks": [{ "provider": "openai", "model": "gpt-4o-mini" }]
+      "fallbacks": [
+        {
+          "provider": "openai",
+          "model": "gpt-4o-mini"
+        }
+      ]
     }
   },
   "transcriber": {
@@ -23,7 +28,12 @@
     "sampling_rate": 16000,
     "endpointing": 300,
     "keywords": "IndiGo, PNR, SB7K2P, SB8M4Q, SB3D6W, Sharma, Gupta, Das, Kumar, Delhi, Bengaluru, Mumbai, Hyderabad, Kolkata, refund, rebook",
-    "fallbacks": [{ "provider": "sarvam", "model": "saaras:v3" }]
+    "fallbacks": [
+      {
+        "provider": "sarvam",
+        "model": "saaras:v3"
+      }
+    ]
   },
   "synthesizer": {
     "provider": "elevenlabs",
@@ -35,7 +45,17 @@
     "stream": true,
     "buffer_size": 200,
     "audio_format": "wav",
-    "fallbacks": [{ "provider": "polly", "provider_config": { "voice": "Kajal", "voice_id": "Kajal", "engine": "neural", "language": "en-IN" } }]
+    "fallbacks": [
+      {
+        "provider": "polly",
+        "provider_config": {
+          "voice": "Kajal",
+          "voice_id": "Kajal",
+          "engine": "neural",
+          "language": "en-IN"
+        }
+      }
+    ]
   },
   "task_config": {
     "number_of_words_for_interruption": 2,
@@ -45,7 +65,7 @@
     "hangup_after_silence": 20,
     "call_terminate": 300,
     "hangup_after_LLMCall": true,
-    "call_cancellation_prompt": "End the call when the agent has said goodbye after the close, after a transfer to a colleague has started, or when the passenger asks to end the call or says they cannot talk now. Do not end the call while the agent is still waiting for an answer.",
+    "call_cancellation_prompt": "End the call when the agent has said goodbye after the close, right after the agent says it is passing the call to a colleague, or when the passenger asks to end the call or says they cannot talk now. Do not end the call while the agent is still waiting for an answer.",
     "voicemail": false,
     "optimize_latency": true
   },
@@ -53,15 +73,30 @@
     {
       "name": "call_outcome",
       "category": "Call_Outcome",
-      "question": "You are an assistant scanning a transcript of an airline call about a cancelled flight, to classify how the call ended. Use the whole conversation, but decide only from what the agent actually completed and what the passenger said. Classify as rebooked, refunded, transferred, verify_failed or no_action. rebooked: the agent confirmed the passenger is now on a new flight and read a seat. refunded: the agent confirmed a refund was raised and read a refund number. transferred: the agent said it is connecting the passenger to a colleague or person. verify_failed: the booking could not be verified and the call ended or was handed over without any booking details shared. no_action: none of the above, for example the passenger could not talk, hung up, or declined everything without a refund. Do not count an offer, a read-back or a question as completed. If verification failed twice and the call was then handed over, choose verify_failed. If several apply, choose the last completed action. If unclear, choose no_action.",
+      "question": "You are an assistant scanning a transcript of an airline call about a cancelled flight, to classify how the call ended. Use the whole conversation, but decide only from what the agent actually completed and what the passenger said. Classify as rebooked, refunded, transferred, verify_failed or no_action. rebooked: the agent confirmed the passenger is now on a new flight and read a seat. refunded: the agent confirmed a refund was raised and read a refund number. verify_failed: the PNR and last name failed to match a booking twice, and the agent then said it is passing the call to a colleague. transferred: the agent said it is passing the call to a colleague for any other reason, such as the passenger asking for a person or agreeing to a colleague after a system failure. no_action: none of the above, for example the passenger could not talk, hung up, or declined everything without a refund. Do not count an offer, a read-back or a question as completed. A handover after two failed verifications is always verify_failed, never transferred. If several apply, choose the last completed action. If unclear, choose no_action.",
       "is_objective": true,
       "is_subjective": false,
       "objective_options": [
-        { "value": "rebooked", "condition": "Yield this value if the agent confirms the passenger is now on a new flight, reads back the new flight and a seat, and says the booking reference stays the same." },
-        { "value": "refunded", "condition": "Yield this value if the agent confirms a full refund was raised and reads a refund number and the amount." },
-        { "value": "transferred", "condition": "Yield this value if, after verification succeeded or a tool failed, the agent says it is connecting the passenger to a colleague or a person." },
-        { "value": "verify_failed", "condition": "Yield this value if the PNR and last name never matched a booking, no flight details were shared, and the call ended or was handed over after failed attempts." },
-        { "value": "no_action", "condition": "Yield this value if no rebook, refund, transfer or failed verification happened, for example the passenger could not talk, hung up early, or the outcome is unclear." }
+        {
+          "value": "rebooked",
+          "condition": "Yield this value if the agent confirms the passenger is now on a new flight, reads back the new flight and a seat, and says the booking reference stays the same."
+        },
+        {
+          "value": "refunded",
+          "condition": "Yield this value if the agent confirms a full refund was raised and reads a refund number and the amount."
+        },
+        {
+          "value": "transferred",
+          "condition": "Yield this value if the agent says it is passing the call to a colleague because the passenger asked for a person, a human or a colleague, or agreed to a colleague after a failure or an out-of-scope question, and verification had not failed twice."
+        },
+        {
+          "value": "verify_failed",
+          "condition": "Yield this value if the PNR and last name failed to match a booking twice, no flight details were shared, and the agent then said it is passing the call to a colleague or the call ended."
+        },
+        {
+          "value": "no_action",
+          "condition": "Yield this value if no rebook, refund, transfer or failed verification happened, for example the passenger could not talk, hung up early, or the outcome is unclear."
+        }
       ]
     },
     {
