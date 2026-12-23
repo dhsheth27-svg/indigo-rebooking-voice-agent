@@ -51,3 +51,5 @@ Each entry: choice · reason · trade-off.
 - **Read-back words: B Bombay, P Pune, D Delhi, E Echo, T Tango, V Victor** · these letters sound alike on a call; city names fit an Indian airline · a longer read-back.
 - **Hand over on two push-backs or an angry repeating caller, not only on a clear request** · speech-to-text can garble "a person" · some callers are passed on sooner than needed.
 - **Grade web and chat separately, latest run per test** · a voice failure must not hide behind a chat pass · test 1's latest web run is a fail from before the Hindi removal.
+- **Explanation and tool call in one reply, explanation spoken first** · Bolna plays a reply's words before running its tool, so the caller hears the explanation and then the options with no wait; a separate turn would leave the agent waiting for the caller to speak · relies on the model putting the words before the tool call.
+- **get_alternative_flights filler is now "One moment, please."** · the explanation already ends with "Let me check other flights for you." · a shorter filler.

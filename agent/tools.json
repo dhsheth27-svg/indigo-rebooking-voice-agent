@@ -36,7 +36,7 @@
     {
       "name": "get_alternative_flights",
       "description": "Use this after get_booking shows the flight is cancelled, to find other flights. Do not use it before get_booking succeeds, or if the flight is not cancelled. Read only the options with free seats, then let the caller choose.",
-      "pre_call_message": "Let me check other flights for you.",
+      "pre_call_message": "One moment, please.",
       "parameters": {
         "type": "object",
         "properties": {
