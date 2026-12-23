@@ -1,0 +1,201 @@
+{
+  "skills": {
+    "add-provider": {
+      "commit": "3567a723f46d43515c2aab65d0a33111140a9195",
+      "computedHash": "ca4dcc32cb282307051711d4dcd7bbecb132f8780389eff14642850a70e22318",
+      "skillPath": "add-provider/SKILL.md",
+      "source": "bolna-ai/skills",
+      "sourceType": "github"
+    },
+    "agent-from-brief": {
+      "commit": "3567a723f46d43515c2aab65d0a33111140a9195",
+      "computedHash": "800e975514c74cff8b88998246f112e78621bd75b4cb6f8fe408f37e380a9243",
+      "skillPath": "agent-from-brief/SKILL.md",
+      "source": "bolna-ai/skills",
+      "sourceType": "github"
+    },
+    "audit-agent": {
+      "commit": "3567a723f46d43515c2aab65d0a33111140a9195",
+      "computedHash": "8eb177a47ba727e213c4ee1c12d1e7a08caee2b593d81514a555766f9ad1baa5",
+      "skillPath": "audit-agent/SKILL.md",
+      "source": "bolna-ai/skills",
+      "sourceType": "github"
+    },
+    "bolna-extraction-designer": {
+      "commit": "3567a723f46d43515c2aab65d0a33111140a9195",
+      "computedHash": "1ad082724d1815d62ce964392001e6ad2c290c6883400909a44b610ebf89e44e",
+      "skillPath": "bolna-extraction-designer/SKILL.md",
+      "source": "bolna-ai/skills",
+      "sourceType": "github"
+    },
+    "bolna-graph-agents": {
+      "commit": "3567a723f46d43515c2aab65d0a33111140a9195",
+      "computedHash": "e8291af06e0f0e008e485ec9c73f5b769f28c58e525c32d0eb73b294b2ded604",
+      "skillPath": "bolna-graph-agents/SKILL.md",
+      "source": "bolna-ai/skills",
+      "sourceType": "github"
+    },
+    "build-integration": {
+      "commit": "3567a723f46d43515c2aab65d0a33111140a9195",
+      "computedHash": "2e86515e834192636b45851aa97c977c201149fcc1356ce82a52f33023e57ddc",
+      "skillPath": "build-integration/SKILL.md",
+      "source": "bolna-ai/skills",
+      "sourceType": "github"
+    },
+    "build-workflow": {
+      "commit": "3567a723f46d43515c2aab65d0a33111140a9195",
+      "computedHash": "3411946f7cc2c736591fab4d2267eebd0f9afc0df4fe08659d6e736929795d0e",
+      "skillPath": "build-workflow/SKILL.md",
+      "source": "bolna-ai/skills",
+      "sourceType": "github"
+    },
+    "create-agent": {
+      "commit": "3567a723f46d43515c2aab65d0a33111140a9195",
+      "computedHash": "51a0ef849f2f8d01f7bdefdd5961ef2b79193d236523094bd479b6541c4ac93e",
+      "skillPath": "create-agent/SKILL.md",
+      "source": "bolna-ai/skills",
+      "sourceType": "github"
+    },
+    "create-batch": {
+      "commit": "3567a723f46d43515c2aab65d0a33111140a9195",
+      "computedHash": "ce6e3a8fea39bdd9a76fec20dd764af21bd83d73a0387f2770881dad1094cb24",
+      "skillPath": "create-batch/SKILL.md",
+      "source": "bolna-ai/skills",
+      "sourceType": "github"
+    },
+    "create-disposition": {
+      "commit": "3567a723f46d43515c2aab65d0a33111140a9195",
+      "computedHash": "32bb98713cae4fadc24c19ac2467a3bf04d5704ed0ea62b43b8d2027b2fae531",
+      "skillPath": "create-disposition/SKILL.md",
+      "source": "bolna-ai/skills",
+      "sourceType": "github"
+    },
+    "create-knowledgebase": {
+      "commit": "3567a723f46d43515c2aab65d0a33111140a9195",
+      "computedHash": "e78f54f335c3bbcfa5ab5131963c8d9d7660d5936515ebca328d19f520f98169",
+      "skillPath": "create-knowledgebase/SKILL.md",
+      "source": "bolna-ai/skills",
+      "sourceType": "github"
+    },
+    "debug-bolna-calls": {
+      "commit": "3567a723f46d43515c2aab65d0a33111140a9195",
+      "computedHash": "8e1c163a2e7e43954c7901443f2c8def99ad8a45dfb1c9116d6d019be48bd1f8",
+      "skillPath": "debug-bolna-calls/SKILL.md",
+      "source": "bolna-ai/skills",
+      "sourceType": "github"
+    },
+    "get-executions": {
+      "commit": "3567a723f46d43515c2aab65d0a33111140a9195",
+      "computedHash": "995f024dfae13d81071c76991dd21a912556ef739d147f713e115cd3b7bc0be7",
+      "skillPath": "get-executions/SKILL.md",
+      "source": "bolna-ai/skills",
+      "sourceType": "github"
+    },
+    "launch-workflow-campaign": {
+      "commit": "3567a723f46d43515c2aab65d0a33111140a9195",
+      "computedHash": "ae680609f74bc2b5a078953739df5348d48115214fe5b51246fab3ee974cb00e",
+      "skillPath": "launch-workflow-campaign/SKILL.md",
+      "source": "bolna-ai/skills",
+      "sourceType": "github"
+    },
+    "make-call": {
+      "commit": "3567a723f46d43515c2aab65d0a33111140a9195",
+      "computedHash": "9b3aca34f947513c4427d78f928b51a1bbebf0bcb3896127f4459b5ec9a17dfc",
+      "skillPath": "make-call/SKILL.md",
+      "source": "bolna-ai/skills",
+      "sourceType": "github"
+    },
+    "manage-agents": {
+      "commit": "3567a723f46d43515c2aab65d0a33111140a9195",
+      "computedHash": "51f96f5d050230054cc29ac031a81ee0e2ee9fe8aec47df784e264e455665d47",
+      "skillPath": "manage-agents/SKILL.md",
+      "source": "bolna-ai/skills",
+      "sourceType": "github"
+    },
+    "manage-phone-numbers": {
+      "commit": "3567a723f46d43515c2aab65d0a33111140a9195",
+      "computedHash": "0888bf10bf4e798add0e20482201a0bd42d9219dca894dc6c8ea9b30151f5488",
+      "skillPath": "manage-phone-numbers/SKILL.md",
+      "source": "bolna-ai/skills",
+      "sourceType": "github"
+    },
+    "manage-subaccounts": {
+      "commit": "3567a723f46d43515c2aab65d0a33111140a9195",
+      "computedHash": "35158c9e16a37945c425424eea44da7526cf38b16fe09ea806881dcacd693588",
+      "skillPath": "manage-subaccounts/SKILL.md",
+      "source": "bolna-ai/skills",
+      "sourceType": "github"
+    },
+    "manage-violations": {
+      "commit": "3567a723f46d43515c2aab65d0a33111140a9195",
+      "computedHash": "0ec4a8c44394f6a4c9abeb3a643ca15ec0e2b54c66d86e20417d84f937888af2",
+      "skillPath": "manage-violations/SKILL.md",
+      "source": "bolna-ai/skills",
+      "sourceType": "github"
+    },
+    "migrate-call-to-workflow": {
+      "commit": "3567a723f46d43515c2aab65d0a33111140a9195",
+      "computedHash": "0d748052bd794a71243e3c17a8f1a71fa8ce4d40f2ea5e57d0385cbec766cdf5",
+      "skillPath": "migrate-call-to-workflow/SKILL.md",
+      "source": "bolna-ai/skills",
+      "sourceType": "github"
+    },
+    "migrate-to-bolna": {
+      "commit": "3567a723f46d43515c2aab65d0a33111140a9195",
+      "computedHash": "8cc349afb50caa82a9bc1823e9e678374c46729752bb798ffe318686e9b4f3ce",
+      "skillPath": "migrate-to-bolna/SKILL.md",
+      "source": "bolna-ai/skills",
+      "sourceType": "github"
+    },
+    "prompt-writing": {
+      "commit": "3567a723f46d43515c2aab65d0a33111140a9195",
+      "computedHash": "e5db94a334302f54805fb268225e98a5c8cf8f29616df6a9d924d83acb49af8d",
+      "skillPath": "prompt-writing/SKILL.md",
+      "source": "bolna-ai/skills",
+      "sourceType": "github"
+    },
+    "setup-api-key": {
+      "commit": "3567a723f46d43515c2aab65d0a33111140a9195",
+      "computedHash": "0d7720bd200a019ae74566204c9761ab80a338268e40d27c4d088ae35ff5f265",
+      "skillPath": "setup-api-key/SKILL.md",
+      "source": "bolna-ai/skills",
+      "sourceType": "github"
+    },
+    "setup-inbound": {
+      "commit": "3567a723f46d43515c2aab65d0a33111140a9195",
+      "computedHash": "114b30cb2ca624a6f3c72b489325a6f96367b0fde7114c3bcc9ae592f6191d67",
+      "skillPath": "setup-inbound/SKILL.md",
+      "source": "bolna-ai/skills",
+      "sourceType": "github"
+    },
+    "setup-sip-trunk": {
+      "commit": "3567a723f46d43515c2aab65d0a33111140a9195",
+      "computedHash": "ff05bdef5340602578e4824f3c9026277661b0d03f0a66cce47fa53fa9a1013d",
+      "skillPath": "setup-sip-trunk/SKILL.md",
+      "source": "bolna-ai/skills",
+      "sourceType": "github"
+    },
+    "setup-tools": {
+      "commit": "3567a723f46d43515c2aab65d0a33111140a9195",
+      "computedHash": "3ec9581b6b9c49ff59c354fed9b7798e9ae5a7d77a6d9a03971e72b547f07cfc",
+      "skillPath": "setup-tools/SKILL.md",
+      "source": "bolna-ai/skills",
+      "sourceType": "github"
+    },
+    "setup-webhook": {
+      "commit": "3567a723f46d43515c2aab65d0a33111140a9195",
+      "computedHash": "7e66dfd8000302026b59fc46f8cc8d7c11a9867d32de0d816c36341ab2a32205",
+      "skillPath": "setup-webhook/SKILL.md",
+      "source": "bolna-ai/skills",
+      "sourceType": "github"
+    },
+    "test-agent": {
+      "commit": "3567a723f46d43515c2aab65d0a33111140a9195",
+      "computedHash": "17d957025272c1d438ca4d14a35d36c54869f7b37b796c5ef98153f4a8e25ae9",
+      "skillPath": "test-agent/SKILL.md",
+      "source": "bolna-ai/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
