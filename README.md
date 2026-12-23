@@ -27,6 +27,9 @@ Mesa School case study, Voice AI final build, 23 December 2026. Mock API and moc
 | [scripts/deploy.mjs](scripts/deploy.mjs) | Builds the agent from `agent/`, backs up the live one, pushes it, reads it back and checks it |
 | [tests/evals.csv](tests/evals.csv) | 20 test cases: the brief's 14 plus 6 more |
 | [tests/results.md](tests/results.md) | Pass or fail per run, with evidence |
+| [tests/transcripts/](tests/transcripts/) | One file per test: every run's transcript and tool calls with arguments, from Bolna's executions API |
+| [docs/one-pager.md](docs/one-pager.md) | What it does, measured latency and cost, pass rate, known limits |
+| [scripts/evidence.py](scripts/evidence.py) | Builds the transcript files from saved execution and log JSON |
 | [tests/failures.md](tests/failures.md) | What broke and how it was fixed |
 | [docs/architecture.md](docs/architecture.md) | Component map and call flow (Mermaid) |
 | [docs/decisions.md](docs/decisions.md) | Choices and trade-offs |

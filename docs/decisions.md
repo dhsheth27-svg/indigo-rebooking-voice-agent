@@ -38,4 +38,5 @@ Each entry: choice · reason · trade-off.
 - **Flight numbers written "6 E 4 5 3" in both prompts** · one ID rule for every language · English speech is unchanged, the same "six E, four five three".
 - **Hindi prompt uses gender-neutral forms for the passenger** · run 5 called a male passenger "चाहेंगी" · none.
 
-- **No self-hosted call page; graders use Bolna's own web call** · the Mesa team confirmed on 23 December that it is not needed; deleting the hosted project also removed the Bolna key stored there, and `webcall/` is gone · no public link of our own, so testers need access to Bolna's dashboard.
+- **No self-hosted call page; graders use Bolna's own web call** · the Mesa team confirmed on 23 December that it is not needed; deleting the hosted project also removed the Bolna key stored there, and `webcall/` is gone · no public link of our own, so testers need access to Bolna's dashboard.- **No web-call latency or voice cost in the one-pager** · 3 web calls, 0 connected; CLAUDE.md says never present an estimate as measured · the one-pager shows chat LLM and tool hops only, labelled as chat.
+- **Grade each test on its latest run; keep every run in the history and transcripts** · shows the fixes worked without hiding earlier failures · a test that passed earlier and failed later shows its latest grade.
