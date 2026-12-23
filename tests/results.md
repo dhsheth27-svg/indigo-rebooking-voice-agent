@@ -4,7 +4,7 @@
 
 Graded from Bolna's executions API: each execution's transcript and its function-call log (tool name and arguments). Per test: [tests/transcripts/](transcripts/). Per execution, all 47: [tests/transcripts/executions/](transcripts/executions/). Pass rules: [tests/evals.csv](evals.csv). Manual log, matched to executions: [tests/manual-test-log.md](manual-test-log.md). Hindi tests 32 to 35 removed.
 
-**Chat: 25 of 27 tests pass, 1 weak (30), 1 fail (4).** **Web call: 10 of 13 tests pass, 1 weak (18), 2 fail (1, 29).** Overall 35 of 40 graded runs pass (88%). Test 13 tool error: pass in chat on a test copy (run 11). Not run: 14 slow tool (the first copy failed fast instead of slow), 20 repeat the PNR.
+**Chat: 26 of 28 tests pass, 1 weak (30), 1 fail (4).** **Web call: 10 of 13 tests pass, 1 weak (18), 2 fail (1, 29).** Overall 36 of 41 graded runs pass (88%). Test 13 tool error: pass in chat on a test copy (run 11). Not run: 14 slow tool (the first copy failed fast instead of slow), 20 repeat the PNR.
 
 - Chat 4 (26c3d508, run 1): the booking was found, but there was no read-back before get_booking. On the web the read-back works (60bc0b87).
 - Chat 30 (9f7fa1a2): no second write, but after "Neither" it re-read both flights before the refund offer.
@@ -267,6 +267,6 @@ The two copies were made with `node scripts/deploy.mjs --copy=bad-token|slow-alt
 
 The filler lines are voice only and do not show in chat transcripts. A corrected slow copy, fae33fe5-e35a-4861-8eda-b6e53380b0fe, points to httpbin.org/delay/10 (measured 10.8 s by curl). It is not yet run.
 
-Not run yet: 13 (tool error), 14 (slow tool), 15 (interruption), 18 (silence), 20 (repeat the PNR).
+Not run yet: 14 (slow tool), 20 (repeat the PNR). 13 ran in run 11; 15 and 18 ran in run 10.
 
 Other executions on the agent: 47416e2e-71cb-485f-8a5d-31d0e6655240 (chat opened, no turns). c83c2a7f-f8ac-4e86-ae7c-8f4fbd6e8f4c and 524174aa-979f-4e4b-b8dc-bad3822cbae2 are "failed" outbound runs from 10:42 to 10:43 IST. They match the two web-call sessions minted while testing the call page; no audio connected.

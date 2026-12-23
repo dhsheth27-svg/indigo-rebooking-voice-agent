@@ -30,7 +30,7 @@ She hands over to a colleague when asked, after two failed checks, or when a cal
 - Note: test calls were often ended early by the tester once the case had passed. Their average length (107 s) and cost ($0.11) are not real call figures, and the share that ended in a rebook or refund is not a resolution rate.
 
 ## Test results
-**Chat: 25 of 27 pass (1 weak, 1 fail). Web call: 10 of 13 pass (1 weak, 2 fail). Overall 35 of 40 graded runs (88%).** 3 not run. Hindi tests 32 to 35 removed. The fails: no PNR read-back in an early chat (fixed since), a web call on the old Hindi settings, and the test 29 handover (fixed, not re-run).
+**Chat: 26 of 28 pass (1 weak, 1 fail). Web call: 10 of 13 pass (1 weak, 2 fail). Overall 36 of 41 graded runs (88%).** 2 not run. Hindi tests 32 to 35 removed. The fails: no PNR read-back in an early chat (fixed since), a web call on the old Hindi settings, and the test 29 handover (fixed, not re-run).
 - Every test has its execution ID, its tool calls with arguments, and its transcript: [test log](../tests/results.md), [transcripts](../tests/transcripts/).
 - No booking or refund ever ran on a web call without a clear yes.
 
