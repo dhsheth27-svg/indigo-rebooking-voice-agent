@@ -82,6 +82,16 @@ Prompt version: Hindi live (11:40); final-booking and no-PNR wording live from 1
 
 Not graded: e6b3be5c-676b-4da2-875e-95d380566959 was still queued with no transcript when read.
 
+## Run 6 · chat · 23 December, 11:46 IST
+
+Prompt version: 11:42 (final-booking and no-PNR wording live). The 11:47 rewording (split IDs, counted no-PNR turns) had not been retested when this was recorded. Tester: Devansh in Bolna "Chat with agent".
+
+| Test | Channel | Execution ID | Result | Why |
+|---|---|---|---|---|
+| 31 Second rebook after a yes | chat | e6b3be5c-676b-4da2-875e-95d380566959 | fail | After rebook to option two (seat two two A), "Wait, option 3!" → "Shall I move you to this flight instead?", though the live rule forbids it. No second rebook_flight was made in the transcript (call ended there) |
+
+Still open from run 5, no newer session found: test 24 (no colleague offer, 61b57eb7, d17153b5) and the Hindi ID rule in test 32 ("चौदह C", "SB7K2P", 1dbde114). Next step: rules moved to a "Hard rules" section with examples in both prompts (11:58). If one more chat retest fails, it is logged as a known limit.
+
 Not run yet: 13 (tool error), 14 (slow tool), 15 (interruption), 18 (silence), 20 (repeat the PNR).
 
 Other executions on the agent: 47416e2e-71cb-485f-8a5d-31d0e6655240 (chat opened, no turns). c83c2a7f-f8ac-4e86-ae7c-8f4fbd6e8f4c and 524174aa-979f-4e4b-b8dc-bad3822cbae2 are "failed" outbound runs from 10:42 to 10:43 IST. They match the two web-call sessions minted while testing the call page; no audio connected.
