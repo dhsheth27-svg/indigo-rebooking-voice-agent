@@ -6,7 +6,7 @@ Mesa School MRS 4 case study, 23 December 2026. Mock API and mock data. Not affi
 Riya, an AI voice agent, calls a passenger whose flight is cancelled. She verifies the PNR and last name, explains the cancellation, offers up to 3 flights with free seats, then rebooks one after a clear yes, or refunds if all are declined. Never both. She hands over to a colleague when asked, or after two failed checks. She speaks English and switches to Hindi when the caller does. Stack: Deepgram nova-3 (English) or Sarvam saaras:v4 (Hindi) → gpt-4.1-mini → ElevenLabs (English) or Sarvam bulbul:v3 (Hindi). Each has a fallback, and 4 API tools are called.
 
 ## Latency (measured)
-- **Web calls: not measured.** 3 web calls attempted, 0 connected ("Call could not be connected", 0 s). So there is no median or worst voice turn, no speech-to-text or voice timings, and no average call length.
+- **Web calls, 2 connected (112 s average), 16 turns:** LLM until first spoken chunk median 1.0 s, worst 1.37 s; Mesa API median 0.54 s, worst 0.60 s; voice first audio median 135 ms, worst 435 ms; endpointing 300 ms (setting). Voice buffer cut from 200 to 100 characters after these calls, not yet re-measured.
 - **Chat, the hops Bolna reports** (191 turns, 33 sessions):
   - LLM time to first token: median 432 ms, worst 812 ms.
   - LLM full reply: median 831 ms, worst 2,460 ms.
@@ -17,7 +17,7 @@ Riya, an AI voice agent, calls a passenger whose flight is cancelled. She verifi
 - **Chat:** 33 sessions cost 15.65 Bolna credits in all. That is 0.47 per session on average, 0.44 median and 1.16 at most. All of it is LLM. The wallet fell from 500 to 484.35, the same 15.65.
   - The wallet started at 500, about 5 US dollars, so 1 credit is about 1 US cent (estimate from the wallet).
 - **Per resolved chat:** 17 sessions ended in a successful rebook or refund. All chat spend divided by those 17 is 0.92 credits per resolved session.
-- **Voice call: not measured.** No web call connected. A voice call adds speech-to-text, voice and telephony on top of the LLM, so the figures above are a floor, not the price of a call.
+- **Voice web call: 11.0 credits each** (2 calls; platform 4.0, voice 6.47, speech-to-text 1.75, LLM 0.93), about 11 US cents (estimate from the wallet). Both ended in a rebook, so 11.0 per resolved call.
 - **Against a human:** cost of one human call is *[to add, with source; the brief asks for it as your research]*. No figure is used until it has a source.
 
 ## Test results
@@ -34,8 +34,8 @@ Riya, an AI voice agent, calls a passenger whose flight is cancelled. She verifi
 8. Test 32, Hindi: the seat came out as "चौदह C" and the PNR as "SB7K2P". Fixed with a Hard rule: IDs are said one character at a time in any language.
 
 ## Known limits
-- **No voice evidence yet.** Every web call failed to connect, so voice latency, speech recognition and voice quality are untested.
-- **Hindi wording:** replies sometimes come in Roman-script Hindi with English day names ("Friday, 25 December") instead of Devanagari and Hindi dates. Logged as a limit after one more retest, as agreed.
+- **English only on calls.** Auto language switching turned an English caller into Hindi twice, so switching is locked to English. Hindi tests 32 to 35 passed in chat only.
+- **Hindi wording (chat):** replies sometimes come in Roman-script Hindi with English day names ("Friday, 25 December") instead of Devanagari and Hindi dates. Logged as a limit after one more retest, as agreed.
 - **"Never both" is enforced by the prompt only.** The mock API keeps no state. Two early chats made two writes before the fix.
 - **The handover is spoken only.** The call ends and no colleague joins.
 - **Not run:** tool error (13), slow tool (14, the mock has no slow trigger), interruption (15), silence (18), repeated PNR (20).

@@ -151,6 +151,31 @@ Also graded from the executions API (not reported in chat at the time): 561c0505
 
 Web call ec745614-422e-4cfd-bb82-e8d6d1fa3f01 at 12:05 IST: "Call could not be connected", 0 seconds, 0 cost.
 
+## Run 8 · web call · 23 December, 12:07 to 12:12 IST
+
+Prompt version: Hard rules (11:50), auto language switching on. Tester: Devansh on Bolna's web call. Both calls cost 11.0 credits each (platform 4.0, voice 6.47, speech-to-text 1.75, LLM 0.93 on the first).
+
+| Test | Channel | Execution ID | Tools called | Result | Why |
+|---|---|---|---|---|---|
+| 1 Happy path, rebook | web | 865917c3-6c64-4be3-9056-a9fe16d12509 | get_booking(SB7K2P, sharma), get_alternative_flights(SB7K2P), rebook_flight(SB7K2P, OPT-2) | pass | Rebooked option two only after "yes"; read back 6 E 4 5 7, seat 2 2 A, PNR stays the same. One flaw: asked "May I check the available options for you?" and waited |
+| 1 Happy path, rebook | web | 47b57465-86da-448a-8f29-935b5b0a02a5 | get_booking(SB7K2P, Sharma), get_alternative_flights(SB7K2P), rebook_flight(SB7K2P, OPT-1) | fail | Caller spoke English; agent switched to Hindi twice on its own. Rebook came after a clear "yes" |
+
+**Every write had a clear yes.** Two web calls, two rebook_flight calls, no refund_booking. Each rebook fired 3 seconds after the caller said "yes" to "Shall I move you to this flight?".
+
+**False Hindi switch, cause:** Bolna's language detector reads its own second transcript of the caller, not Deepgram's. Deepgram heard "my piano pnr is sb7k2p last name sharma"; the detector got "मैं पियानो। PNRS SB 7. K2P." and switched at 0.98 confidence. The second switch came while the agent was speaking: the detector got "हाँ, जिंदादिल का दो मिनट का टाइम दे दो।", which the caller never said, so it was echo or background noise. Not caused by Sarvam: Sarvam only took over after the switch, and in Hindi mode it then wrote "But I have to refund" as "बट आई हैव टू रिफंड।".
+
+**Hops per turn (both calls, 16 turns):**
+
+| Hop | Median | Worst | Source |
+|---|---|---|---|
+| Endpointing | 300 ms | 300 ms | Setting; Bolna does not log it per turn |
+| Speech-to-text, final words | about 50 ms | 1,452 ms | transcriber audio_to_text_latency |
+| LLM, until the first chunk goes to the voice | 1.0 s | 1.37 s | log timestamps |
+| Mesa API tool call | 0.54 s | 0.60 s | log timestamps |
+| Text-to-speech, first audio | 135 ms | 435 ms | synthesizer time_to_first_token |
+
+Slowest turns are right after a tool: API 0.5 s + LLM 1.3 s + voice 0.4 s, after the filler line finishes. The LLM hop is the biggest: the model starts in about 0.45 s, but Bolna held the text until 200 characters were ready (first chunks were 152 to 197 characters).
+
 Not run yet: 13 (tool error), 14 (slow tool), 15 (interruption), 18 (silence), 20 (repeat the PNR).
 
 Other executions on the agent: 47416e2e-71cb-485f-8a5d-31d0e6655240 (chat opened, no turns). c83c2a7f-f8ac-4e86-ae7c-8f4fbd6e8f4c and 524174aa-979f-4e4b-b8dc-bad3822cbae2 are "failed" outbound runs from 10:42 to 10:43 IST. They match the two web-call sessions minted while testing the call page; no audio connected.
