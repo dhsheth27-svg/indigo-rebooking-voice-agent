@@ -21,14 +21,13 @@ She hands over to a colleague when asked, after two failed checks, or when a cal
 - The 7 calls on the 12:20 settings: caller turns median 0.90 s, worst 1.62 s; tool turns median 1.53 s, worst 1.77 s.
 - Browser and network playback time is not in these numbers.
 
-## Cost (Bolna's actual charges)
-- **Per call:** 11.25 Bolna credits on average, about **$0.11** (Bolna), **₹9.40** at ₹85 per dollar. That is the mean over 11 connected web calls, 123.75 credits in all.
-  - Split of one call: platform 4.0, voice 6.47, speech-to-text 1.75, LLM 0.93.
-- **Per resolved call:** 7 of the 11 ended in a done rebook or refund, so **17.68 credits, about $0.18, ₹15**.
-- **Call length:** 107 s average, 155 s longest.
+## Cost (Bolna's actual charges, plus labelled estimates)
+- **Per full call: $0.14, about ₹12** at ₹85 per dollar. Measured: Bolna's charge on full calls the agent ended itself, about 2 min 10 s long.
+  - The two such calls are 05f401f4 (131 s) and ffe5d491 (126 s), 13.75 credits each.
+- **Resolution rate: 70%** (estimate, pilot target). **Cost per resolved call: about ₹17**, that is ₹12 ÷ 0.7.
 - **Against a human:** one human call costs **₹45** (estimate, Mesa voice sprint cost model).
-  - AI per call ₹9.40 and per resolved call ₹15, against ₹45 for a human.
-  - **About ₹6.8 lakh saved a month at 35,000 calls (estimate).** This assumes the share of calls the AI resolves (7 of 11 in tests) no longer needs a human, the rest still do, and every call costs the AI ₹9.40.
+- **Saving: about ₹6.8 lakh a month at 35,000 calls (estimate).** 35,000 × (70% × ₹45 − ₹12).
+- Note: test calls were often ended early by the tester once the case had passed. Their average length (107 s) and cost ($0.11) are not real call figures, and the share that ended in a rebook or refund is not a resolution rate.
 
 ## Test results
 **Chat: 25 of 27 pass (1 weak, 1 fail). Web call: 10 of 13 pass (1 weak, 2 fail). Overall 35 of 40 graded runs (88%).** 3 not run. Hindi tests 32 to 35 removed. The fails: no PNR read-back in an early chat (fixed since), a web call on the old Hindi settings, and the test 29 handover (fixed, not re-run).

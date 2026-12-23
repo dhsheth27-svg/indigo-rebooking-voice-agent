@@ -17,6 +17,12 @@ Graded from Bolna's executions API: each execution's transcript and its function
 - Tool sent → agent audio: median 1.58 s, worst 2.35 s.
 - Hops: LLM 0.89 s median, 1.52 s worst; Mesa API 0.54 s, 0.65 s; voice 0.13 s, 0.51 s.
 
+**Cost:**
+- **Per full call: $0.14, about ₹12 at ₹85 per dollar.** Measured: Bolna's charge on full calls the agent ended itself, about 2 min 10 s (05f401f4, ffe5d491; 13.75 credits each).
+- **Resolution rate: 70%** (estimate, pilot target), so **about ₹17 per resolved call**.
+- **Human call ₹45** (estimate, Mesa voice sprint cost model). **Saving about ₹6.8 lakh a month at 35,000 calls** (estimate).
+- Note: test calls were often ended early by the tester once the case had passed.
+
 **Writes:** no rebook_flight or refund_booking ever fired on a web call without a clear yes in the transcript. In chat, two sessions made two writes before the "booking is final" fix (3333b02f, 3c2e08a1); none since.
 
 ### Web call
