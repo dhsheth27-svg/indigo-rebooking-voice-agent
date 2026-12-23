@@ -24,3 +24,8 @@ Each entry: choice · reason · trade-off.
 - **Handover logged as `transferred`, or `verify_failed` after two failed checks** · the same Mesa instruction · `call_outcome` reads the handover line, not a telephony event, so it relies on the agent saying the exact line.
 - **Deploy script now updates existing extractions (`PUT /dispositions/{id}`, scoped to the agent)** · the `call_outcome` rules changed and the old script skipped existing ones · an edit to a shared disposition makes a private copy for this agent.
 - **"Morning" means departing before 12 PM on any day** · the 7:15 AM Saturday flight is also a morning flight, and the agent must not pick between them · a caller who means "tomorrow morning" is asked one extra question.
+- **Booking is final after the first successful write** · chat tests 30 and 31 showed a second write on one call when the caller changed their mind after a refund or rebook · a caller who really wants a change must go to a colleague; the agent cannot undo or swap.
+- **The rule sits in both the prompt and the write tools' descriptions** · the model reads tool descriptions at the moment it decides to call a tool · the same text lives in two places and must be kept in step.
+- **Deploy check compares tool descriptions, not only names** · a description change is a behaviour change and must be confirmed live · none.
+- **"Declined every option" goes straight to the refund offer** · re-reading options the caller just refused sounds like not listening · a caller who said "neither" by mistake hears no options again unless they ask.
+- **Offer a colleague after two attempts without a PNR and last name** · stops fishing for booking details and gives a way out · a real passenger who lost the PNR ends with a handover.

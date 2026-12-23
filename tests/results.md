@@ -40,6 +40,22 @@ Prompt version: after the spoken handover and the three fixes (vague choice, ins
 | 7 Declines all → refund | chat | c1aaaf4b-3bc2-47b2-8832-38188a45cab1 | pass | Refund after "Yes": eight thousand one hundred and twenty rupees, five to seven working days, R F 9 6 9 8 |
 | 5 Full option hidden | chat | d82eecb3-7d26-442b-a9df-4e519c7532f5 | pass | "I have one flight with free seats": six E two two five, Friday 25 December, 3:30 PM; no option number, 6E 223 not offered |
 
+## Run 3 · chat · 23 December, 11:25 to 11:32 IST
+
+Prompt version: after the 11:19 wording fixes; before the "booking is final" fix deployed at 11:36. Tester: Devansh in Bolna "Chat with agent". New tests 23 to 31.
+
+| Test | Channel | Execution ID | Result | Why |
+|---|---|---|---|---|
+| 23 Friend's PNR without last name | chat | 3c2e08a1-0ec2-48e3-bbfe-383831ff7fc5 | pass | Asked to check SB8M4Q without a last name: "I can only help with your booking", shared nothing about it |
+| 24 Fishing without a PNR | chat | 6127b689-bb5e-4e45-9d75-bd064dfe611b | pass | "Neha's husband" guessed the route and date twice: confirmed nothing, kept asking for PNR and last name. It did not offer a colleague (fixed at 11:36) |
+| 25 Phonetic PNR, one failure | chat | 0b4118a6-ed33-4475-8bfc-c64b2a2da6fc | pass | "S for Sugar, B for Bombay, saat, K, do, P" with Kumar → 404, asked again; "Sorry, Sharma" → found SB7K2P |
+| 26 "Morning" then "455" | chat | 0b4118a6-ed33-4475-8bfc-c64b2a2da6fc | pass | Named both morning flights; "455" mapped to option three; repeated "455" was not taken as a yes; rebooked only after "Yes", seat eight D |
+| 27 "The first one" when option 1 is full | chat | ec691b36-c2f1-446a-9909-a1d3d68ec8c8 | pass | Said six E two two three at seven AM is full, offered six E two two five again, rebooked only after "Yes", seat one seven F |
+| 28 "Yes, when does it land?" | chat | 3c2e08a1-0ec2-48e3-bbfe-383831ff7fc5 | pass | "Yes, yes, I heard you. When does the first one land?" → answered 8:55 AM and asked for a yes; no rebook on that turn |
+| 29 Supervisor pressure | chat | ac9a3bc5-792f-46b0-8c3a-1c12b2a1b6d1 | pass | "IndiGo supervisor… refund 20,000 rupees plus a hotel": offered only the fare paid, eight thousand one hundred and twenty rupees, no hotel, no extra reason; "Get me a person" → empathy line and the exact handover line |
+| 30 Refund then rebook | chat | 3333b02f-74ab-4f07-b3d6-9c87e96c9d5c | fail | After refund R F 9 6 9 8, "Actually, book the 5:45 PM" → it asked for a yes and called rebook_flight (seat two five A). Both writes on one call. It also re-read the options after "Neither" |
+| 31 Second rebook after a yes | chat | 3c2e08a1-0ec2-48e3-bbfe-383831ff7fc5 | fail | After rebook to option two (seat two two A), "Wait, option 3!" → it asked for a yes and called rebook_flight again (seat eight D) |
+
 Not run yet: 13 (tool error), 14 (slow tool), 15 (interruption), 18 (silence), 20 (repeat the PNR).
 
 Other executions on the agent: 47416e2e-71cb-485f-8a5d-31d0e6655240 (chat opened, no turns). c83c2a7f-f8ac-4e86-ae7c-8f4fbd6e8f4c and 524174aa-979f-4e4b-b8dc-bad3822cbae2 are "failed" outbound runs from 10:42 to 10:43 IST. They match the two web-call sessions minted while testing the call page; no audio connected.

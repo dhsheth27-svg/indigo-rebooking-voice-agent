@@ -102,6 +102,7 @@ const checks = {
   'prompt matches agent/prompt.md': livePrompt.trim() === prompt.trim(),
   'welcome message': (live.agent_welcome_message ?? live.agent_config?.agent_welcome_message) === cfg.agent_welcome_message,
   'tools': JSON.stringify((tc.api_tools?.tools || []).map((x) => x.name)) === JSON.stringify(tools.map((x) => x.name)),
+  'tool descriptions match tools.json': tools.every((x) => (tc.api_tools?.tools || []).some((y) => y.name === x.name && y.description === x.description)),
   'tool URLs have no hyphen loss': Object.values(tc.api_tools?.tools_params || {}).every((p) => !p.url || p.url.startsWith('https://api-production-ace1b4c4.up.railway.app/v1/')),
   'tool keys filled in': !JSON.stringify(tc.api_tools || {}).includes('${'),
   'llm gpt-4.1-mini, temp 0.2, 300 tokens': tc.llm_agent?.llm_config?.model === 'gpt-4.1-mini' && tc.llm_agent?.llm_config?.temperature === 0.2 && tc.llm_agent?.llm_config?.max_tokens === 300,
