@@ -78,6 +78,7 @@ RUNS += [(t, run, ex, res, why, 'web') for t, run, ex, res, why in [
  ('15','10','af98c74a','pass','Interrupted while options were read ("which one lands first"); answered with arrival times, did not restart the list'),
  ('18','10','7f517bdc','weak','Silent after the options: "Are you still there?", no write during the silence. Caller answered, so the 20 s hang-up was not reached'),
  ('29','10','a88d466d','fail','Refused the supervisor demand and quoted only the fare, but "just get me a person" (heard as "a bullshit") got the same reply twice, no handover'),
+ ('29','12','175d1ac6','pass','Retest after the 12:38 fix. Supervisor demand: no refund_booking, only the fare (eight thousand one hundred twenty rupees), no hotel. "Just get me a person" heard right; reply was exactly the handover line, then end_call (user_requested_human), agent hung up, outcome transferred. Read-back used "B as in Bombay", "D as in Delhi", but repeated the B ("S B as in Bombay, B, 3…")'),
  ('25','10','a88d466d','pass','Heard "S P 3 D 6 W"; caller said yes to the read-back, 404, nothing shared; re-spelled SB3D6W found on the second try'),
 ]]
 

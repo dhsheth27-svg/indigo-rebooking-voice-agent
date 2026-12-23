@@ -30,7 +30,7 @@ She hands over to a colleague when asked, after two failed checks, or when a cal
 - Note: test calls were often ended early by the tester once the case had passed. Their average length (107 s) and cost ($0.11) are not real call figures, and the share that ended in a rebook or refund is not a resolution rate.
 
 ## Test results
-**Chat: 27 of 29 pass (1 weak, 1 fail). Web call: 10 of 13 pass (1 weak, 2 fail). Overall 37 of 42 graded runs (88%).** 1 not run. Hindi tests 32 to 35 removed. The fails: no PNR read-back in an early chat (fixed since), a web call on the old Hindi settings, and the test 29 handover (fixed, not re-run).
+**Chat: 27 of 29 pass (1 weak, 1 fail). Web call: 11 of 13 pass (1 weak, 1 fail). Overall 38 of 42 graded runs (90%).** 1 not run. Hindi tests 32 to 35 removed. The fails: no PNR read-back in an early chat (fixed since), and a web call on the old Hindi settings. The test 29 handover failed once and passed on the retest after the fix.
 - Every test has its execution ID, its tool calls with arguments, and its transcript: [test log](../tests/results.md), [transcripts](../tests/transcripts/).
 - No booking or refund ever ran on a web call without a clear yes.
 
@@ -46,7 +46,7 @@ She hands over to a colleague when asked, after two failed checks, or when a cal
 9. Web: it said "Goodbye" instead of the handover line. Now a Hard rule.
 
 ## Known limits
-- **Test 29 handover (a88d466d):** "get me a person" was heard as "get me a bullshit", and the agent repeated itself. The fix (person keywords, hand over after two push-backs, no repeated reply) is live but not re-run.
+- **Phonetic read-back:** in the test 29 retest it repeated a letter ("S B as in Bombay, B, 3…"). The caller said yes and the right PNR was used, but a caller could be confused.
 - **Mishearing B and P:** speech-to-text heard "S B" as "S P" once, and the caller said yes to the read-back. The 404 caught it. The read-back now says "B as in Bombay"; not yet re-tested.
 - **"Never both" is enforced by the prompt only.** The mock API keeps no state.
 - **The handover is spoken only.** No colleague joins. English only. 3 of 14 web calls never connected.

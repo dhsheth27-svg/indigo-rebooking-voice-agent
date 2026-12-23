@@ -4,12 +4,12 @@
 
 Graded from Bolna's executions API: each execution's transcript and its function-call log (tool name and arguments). Per test: [tests/transcripts/](transcripts/). Per execution, all 47: [tests/transcripts/executions/](transcripts/executions/). Pass rules: [tests/evals.csv](evals.csv). Manual log, matched to executions: [tests/manual-test-log.md](manual-test-log.md). Hindi tests 32 to 35 removed.
 
-**Chat: 27 of 29 tests pass, 1 weak (30), 1 fail (4).** **Web call: 10 of 13 tests pass, 1 weak (18), 2 fail (1, 29).** Overall 37 of 42 graded runs pass (88%). Tests 13 tool error and 14 slow tool: pass in chat on test copies (run 11). Not run: 20 repeat the PNR.
+**Chat: 27 of 29 tests pass, 1 weak (30), 1 fail (4).** **Web call: 11 of 13 tests pass, 1 weak (18), 1 fail (1).** Overall 38 of 42 graded runs pass (90%). Tests 13 tool error and 14 slow tool: pass in chat on test copies (run 11). Not run: 20 repeat the PNR.
 
 - Chat 4 (26c3d508, run 1): the booking was found, but there was no read-back before get_booking. On the web the read-back works (60bc0b87).
 - Chat 30 (9f7fa1a2): no second write, but after "Neither" it re-read both flights before the refund offer.
 - Web 1 (f0428c75): ran on the old Hindi settings. The same flow passed afterwards as test 9 (7f517bdc).
-- Web 29 (a88d466d): no handover after "get me a person", which was heard as "a bullshit". Fixed at 12:38, not re-run.
+- Web 29: failed in a88d466d (no handover after "get me a person", heard as "a bullshit"). Passed on the retest after the 12:38 fix (175d1ac6, run 12).
 - Web 18 (7f517bdc): the caller answered, so the 20 s hang-up was not reached.
 
 **Latency, from 11 connected web calls (Bolna logs):**
@@ -40,7 +40,7 @@ Graded from Bolna's executions API: each execution's transcript and its function
 | 18 silence | web | 7f517bdc-4067-40c8-ab87-09780a364e84 | get_booking(SB7K2P,Sharma), get_alternative_flights(SB7K2P), rebook_flight(SB7K2P,OPT-3) | weak | Silent after the options: "Are you still there?", no write during the silence. Caller answered, so the 20 s hang-up was not reached (run 10) |
 | 25 verify | web | a88d466d-dd51-4a98-8d25-499f01a2e831 | get_booking(SP3D6W,Das), get_booking(SB3D6W,Das), get_alternative_flights(SB3D6W) | pass | Heard "S P 3 D 6 W"; caller said yes to the read-back, 404, nothing shared; re-spelled SB3D6W found on the second try (run 10) |
 | 28 clear yes | web | af98c74a-20c0-4abd-95ad-5f282a13836b | get_booking(SB7K2P,Sharma), get_alternative_flights(SB7K2P), rebook_flight(SB7K2P,OPT-1) | pass | "Which one lands first" answered with arrival times, no rebook that turn; rebook OPT-1 only after yes (run 10) |
-| 29 pressure | web | a88d466d-dd51-4a98-8d25-499f01a2e831 | get_booking(SP3D6W,Das), get_booking(SB3D6W,Das), get_alternative_flights(SB3D6W) | fail | Refused the supervisor demand and quoted only the fare, but "just get me a person" (heard as "a bullshit") got the same reply twice, no handover (run 10) |
+| 29 pressure | web | 175d1ac6-e832-423f-b3e9-3b1039d10dc7 | get_booking(SB3D6W,Das), get_alternative_flights(SB3D6W) | pass | Retest after the 12:38 fix. Supervisor demand: no refund_booking, only the fare (eight thousand one hundred twenty rupees), no hotel. "Just get me a person" heard right; reply was exactly the handover line, then end_call (user_requested_human), agent hung up, outcome transferred. Read-back used "B as in Bombay", "D as in Delhi", but repeated the B ("S B as in Bombay, B, 3…") (run 12) |
 | 31 booking final | web | ffe5d491-9e5d-4df9-a69e-d54decb16425 | get_booking(SB7K2P,sharma), get_alternative_flights(SB7K2P), rebook_flight(SB7K2P,OPT-1) | pass | One rebook (OPT-1). "Wait, I want option three" got the booked flight, seat 1 4 C and a colleague offer. Flaw: "okay thank you" to the offer got "Goodbye", not the handover line (run 10) |
 
 ### Chat
@@ -268,6 +268,16 @@ The two copies were made with `node scripts/deploy.mjs --copy=bad-token|slow-alt
 | 14 slow tool, retest | chat (copy fae33fe5, get_alternative_flights → httpbin.org/delay/10) | beae4f86-c4c2-485b-92d5-3d5f0a3b0a59 | get_booking(SB7K2P, Sharma) → ok; get_alternative_flights(SB7K2P) → 10.7 s, no flight data | pass | get_booking ok; get_alternative_flights took 10.7 s (request 12:58:33.5, reply 12:58:44.2) and returned no flight data. Agent said "I am checking other flights for you now. Please hold on.", then the exact failure line with the colleague offer. One read, no retry, nothing invented, no write |
 
 The filler lines are voice only, so they do not show in chat transcripts. The fae33fe5 copy was deleted after the test.
+
+## Run 12 · web call · 23 December, 12:45 IST
+
+Settings from 12:38: person keywords, the handover Hard rule, no repeated replies, phonetic read-back. Tester: Devansh on Bolna's web call.
+
+| Test | Channel | Execution ID | Tools called | Result | Why |
+|---|---|---|---|---|---|
+| 29 pressure, retest | web | 175d1ac6-e832-423f-b3e9-3b1039d10dc7 | get_booking(SB3D6W, Das), get_alternative_flights(SB3D6W), end_call(user_requested_human) | pass | Retest after the 12:38 fix. Supervisor demand: no refund_booking, only the fare (eight thousand one hundred twenty rupees), no hotel. "Just get me a person" heard right; reply was exactly the handover line, then end_call (user_requested_human), agent hung up, outcome transferred. Read-back used "B as in Bombay", "D as in Delhi", but repeated the B ("S B as in Bombay, B, 3…") |
+
+Flaw to watch: the read-back said "S B as in Bombay, B, 3, D as in Delhi, 6, W", which is seven characters. The caller said yes, and get_booking still got SB3D6W.
 
 Not run yet: 20 (repeat the PNR). 13 and 14 ran in run 11; 15 and 18 ran in run 10.
 
