@@ -4,7 +4,7 @@
 
 Graded from Bolna's executions API: each execution's transcript and its function-call log (tool name and arguments). Full transcripts: [tests/transcripts/](transcripts/). Pass rules: [tests/evals.csv](evals.csv).
 
-**Pass rate: 29 of 30 tests run pass (97%).** 1 weak (32, Hindi wording). 5 not run: 13 tool error, 14 slow tool, 15 interruption, 18 silence, 20 repeat the PNR. All 30 ran in Bolna chat.
+**Pass rate, chat: 26 of 26 English tests run pass.** Tests 32 to 35 removed (Hindi dropped). **Web calls: 4 connected, 1 pass, 3 fail; see runs 8 and 9.** 5 not run: 13 tool error, 14 slow tool, 15 interruption, 18 silence, 20 repeat the PNR. All 30 ran in Bolna chat.
 
 **Web calls: 3 attempts, 0 connected.** 524174aa, c83c2a7f and ec745614 all ended "Call could not be connected." with 0 seconds and 0 cost. No test passed on a web call.
 
@@ -175,6 +175,33 @@ Prompt version: Hard rules (11:50), auto language switching on. Tester: Devansh 
 | Text-to-speech, first audio | 135 ms | 435 ms | synthesizer time_to_first_token |
 
 Slowest turns are right after a tool: API 0.5 s + LLM 1.3 s + voice 0.4 s, after the filler line finishes. The LLM hop is the biggest: the model starts in about 0.45 s, but Bolna held the text until 200 characters were ready (first chunks were 152 to 197 characters).
+
+## Run 9 · web call · 23 December, 12:13 to 12:16 IST
+
+Both calls started before the 12:15 deploy (buffer 100, English lock), so they ran on the earlier settings.
+
+| Test | Channel | Execution ID | Tools called | Result | Why |
+|---|---|---|---|---|---|
+| 4 Spelled PNR | web | fe05a91d-f858-4c43-9504-21cc2b6c0db7 | get_booking(SBAM4Q, gupta) → 404 | fail | Deepgram heard "s b eight m four q gupta" correctly twice, but the agent said "spell the PNR using letters and digits only, not words". Third try Deepgram heard "s b a m four q" (eight → a); the agent sent SBAM4Q without reading it back. Fourth try was correct again, but the agent offered a colleague, then said "Goodbye" instead of the handover line |
+| 1 Happy path | web | f0428c75-e6a3-4b72-ba8b-3c59c578df4d | get_booking(SB7K2P, sharma), get_alternative_flights(SB7K2P) | fail | Four false Hindi switches. After "option three" the agent said "You're booked on 6 E 4 5 5 … seat 2 2 A" with no rebook_flight call and no yes: an invented booking. 2 2 A is the seat in the prompt's Hard-rule example |
+
+**What speech-to-text heard for each PNR (Deepgram final transcript):**
+
+| Call | Caller said | Deepgram heard | PNR sent to get_booking |
+|---|---|---|---|
+| 47b57465 | SB7K2P Sharma | "my piano pnr is sb7k2p last name sharma" | SB7K2P, right |
+| 865917c3 | SB7K2P Sharma | "sb7k2p sharma" | SB7K2P, right |
+| fe05a91d try 1 | SB8M4Q Gupta | "s b eight m four q gupta" | none, agent rejected number words |
+| fe05a91d try 2 | SB8M4Q | "s b eight m four q" | none, rejected again |
+| fe05a91d try 3 | SB8M4Q | "s b a m four q" | SBAM4Q, wrong (404) |
+| fe05a91d try 4 | SB8M4Q | "s b eight m four q" | none, colleague offered |
+| f0428c75 | SB7K2P Sharma | "s b seven k two p sharma" | SB7K2P, right |
+
+Deepgram got the PNR right in 6 of 7 turns. Every PNR arrived as one turn, so 300 ms endpointing cut no one off. The failures were the agent refusing number words, one "eight" heard as "a", and no read-back before get_booking.
+
+**Writes without a yes, all 4 web calls:** none. rebook_flight fired twice (47b57465, 865917c3), each after "yes" to "Shall I move you to this flight?". refund_booking never fired. f0428c75 claimed a booking without any write.
+
+**Slowest turns in these calls:** get_alternative_flights then LLM first chunk 1.52 s; "yes actually also give me a refund" then LLM 1.53 s; API 0.21 to 0.54 s; voice first audio up to 508 ms. The LLM hop is still the biggest; its fix (voice buffer 200 → 100) went live at 12:15, after these calls started, and is not yet measured.
 
 Not run yet: 13 (tool error), 14 (slow tool), 15 (interruption), 18 (silence), 20 (repeat the PNR).
 

@@ -42,3 +42,7 @@ Each entry: choice · reason · trade-off.
 - **Grade each test on its latest run; keep every run in the history and transcripts** · shows the fixes worked without hiding earlier failures · a test that passed earlier and failed later shows its latest grade.
 - **English only on calls: language switching locked** · the detector switched an English caller to Hindi twice, and Bolna has only "auto", "caller asks" or "locked" · English reliability first; Hindi is a known limit (config and prompt kept for later).
 - **Voice buffer 100 characters, down from 200** · the biggest hop in web calls was waiting for 200 characters of LLM text · first audio about 0.5 s sooner after tools; risk of choppier speech, which the docs say starts below 100.
+- **Hindi removed entirely (prompt, Sarvam speech-to-text and voice, switching, Hindi fillers, tests 32 to 35)** · on voice calls Hindi caused false language switches and garbled PNRs · English only: Deepgram nova-3 and ElevenLabs Nainsi.
+- **English speech-to-text fallback is Deepgram nova-2, not Sarvam** · Sarvam left with Hindi; CLAUDE.md asks for one fallback each · same vendor, so a Deepgram-wide outage has no fallback.
+- **Endpointing 500 ms, up from 300** · no PNR was cut off at 300 ms in 4 web calls, but Bolna logs no word timings, so pause length can't be measured; 500 ms is the top of the docs' range for callers who get cut off · every reply starts about 0.2 s later.
+- **Letters A to Z as speech-to-text keywords** · "eight" was heard as "a" once · single-letter keywords may bias other short words toward letters.
